@@ -141,8 +141,16 @@ async function verifyBaseline(currentLock) {
   };
 }
 
+// Hash content with CRLF normalized to LF: Git's core.autocrlf rewrites line endings on
+// checkout, which otherwise makes the same commit hash differently on each clone.
+async function readNormalized(path) {
+  const bytes = await readFile(path);
+  if (bytes.includes(0)) return bytes;
+  return Buffer.from(bytes.toString("latin1").replaceAll("\r\n", "\n"), "latin1");
+}
+
 async function hashFile(path) {
-  return createHash("sha256").update(await readFile(path)).digest("hex");
+  return createHash("sha256").update(await readNormalized(path)).digest("hex");
 }
 
 async function hashTree(root) {
@@ -151,7 +159,7 @@ async function hashTree(root) {
   for (const path of files) {
     hash.update(relative(root, path).replaceAll("\\", "/"));
     hash.update("\0");
-    hash.update(await readFile(path));
+    hash.update(await readNormalized(path));
     hash.update("\0");
   }
   return hash.digest("hex");
