@@ -11,8 +11,8 @@
     "vendoredSourceRoot": "src/BimPersonalAgent.RevitBridge/Legacy",
     "catalogPath": "gateway/src/catalog/builtin-tools.json",
     "agentOverlay": "gateway-queue-dynamic-csharp-policy-tool-memory-element-lens",
-    "internalToolCount": 152,
-    "upstreamToolCount": 146,
+    "internalToolCount": 173,
+    "upstreamToolCount": 167,
     "agentOwnedToolCount": 6,
     "agentOwnedTools": [
       "execute_dynamic_csharp",
@@ -22,8 +22,8 @@
       "create_lighting_family_file",
       "create_parametric_cabinet_files"
     ],
-    "vendoredTreeSha256": "d3c6793eb01a05c30f5f805b70b01d7ef6992ba0b457644abc779a9fc6e938e9",
-    "catalogSha256": "76de62ce030934e4b9b74ea1883290559b3681195f97f4ab1ae172f82f5b9d3f"
+    "vendoredTreeSha256": "91d69c7a4785a43b14edaafcd16c161669774d574c825e6cbda8b888f56c49d6",
+    "catalogSha256": "3efeee486b09de3cd66a830839c7d7244f17ca9cb6a9582f674e1ed4addfcc9e"
   },
   "syncPolicy": {
     "auditRef": "origin/main",
@@ -37,5 +37,60 @@
       "revit-read-smoke",
       "revit-mutation-smoke"
     ]
-  }
+  },
+  "selectiveSyncs": [
+    {
+      "date": "2026-12-08",
+      "commit": "e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+      "short": "e29f398",
+      "addedTools": [
+        "batch_modify_elements",
+        "capture_view_image",
+        "check_beam_clear_height",
+        "check_mep_spacing",
+        "clear_review_markers",
+        "create_duct_system",
+        "create_view_filter",
+        "curate_mep_sizes",
+        "export_view_image",
+        "get_all_tags",
+        "get_filterable_parameters",
+        "get_mep_segments_and_sizes",
+        "get_mep_settings",
+        "get_mep_size_usage",
+        "get_model_snapshot",
+        "get_model_warnings",
+        "get_recent_changes",
+        "get_view_graphics_diagnostics",
+        "list_fill_patterns",
+        "remove_view_filter",
+        "scan_opening_candidates"
+      ],
+      "refreshedTools": [
+        "analyze_floor_slopes",
+        "create_wall",
+        "create_floor",
+        "create_door",
+        "create_window",
+        "check_smoke_exhaust_windows",
+        "export_smoke_review_excel",
+        "check_floor_effective_openings",
+        "preview_dwg_beams",
+        "create_beams_from_dwg",
+        "detect_clashes"
+      ],
+      "runtimeFixCommits": [
+        "0bb7e3d",
+        "661622a",
+        "c84f4df",
+        "1a32c4e",
+        "e74d879",
+        "1f8dc47",
+        "9fe432e",
+        "97cdec9",
+        "a5e5556 (Origin guard ported by hand)"
+      ],
+      "skipped": "Other upstream-only tools; joins retirement (4c087b7); door-window legend and view cropbox features; b85d4b0 concurrency fix (Agent bridge already queues commands and serializes sends)."
+    }
+  ]
 }

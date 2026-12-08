@@ -86,6 +86,19 @@ namespace RevitMCP.Core
                     
                     if (context.Request.IsWebSocketRequest)
                     {
+                        // Cross-site WebSocket hijacking guard, ported from REVIT_MCP_study a5e5556 (issue #125).
+                        // Browsers always send Origin on a WebSocket handshake; the Gateway's ws client does not.
+                        // Reject before the single-client check so a web page can neither probe nor take the slot.
+                        string origin = context.Request.Headers["Origin"];
+                        if (!string.IsNullOrEmpty(origin))
+                        {
+                            var remoteEndPoint = context.Request.RemoteEndPoint;
+                            context.Response.StatusCode = 403;
+                            context.Response.Close();
+                            RateLimitedRejectOriginLog(remoteEndPoint, origin);
+                            continue;
+                        }
+
                         if (IsConnected)
                         {
                             context.Response.StatusCode = 409;
@@ -116,6 +129,18 @@ namespace RevitMCP.Core
                         Logger.Error("[Socket] 接受連線錯誤", ex);
                     }
                 }
+            }
+        }
+
+        private DateTime _lastRejectOriginLogUtc = DateTime.MinValue;
+
+        private void RateLimitedRejectOriginLog(IPEndPoint remote, string origin)
+        {
+            var now = DateTime.UtcNow;
+            if ((now - _lastRejectOriginLogUtc).TotalSeconds >= 30)
+            {
+                _lastRejectOriginLogUtc = now;
+                Logger.Info("[Socket] Rejected a browser-origin WebSocket handshake (403) from " + remote + " Origin: " + origin + ". Further rejections are silent for 30 seconds.");
             }
         }
 

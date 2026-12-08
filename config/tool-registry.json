@@ -38,9 +38,9 @@
   "tool_policy": {
     "mode": "internal_searchable_catalog",
     "public_mcp_tools": 6,
-    "builtin_tools": 152,
+    "builtin_tools": 173,
     "validated_tools": 22,
-    "experimental_tools": 123,
+    "experimental_tools": 144,
     "disabled_tools": 7,
     "required_tools": [
       "get_task_context",

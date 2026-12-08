@@ -18,8 +18,11 @@ if (!args.sourceRef) {
 const projectRoot = resolve(gatewayRoot, "..");
 const upstreamRoot = resolve(args.upstreamRoot);
 const lock = JSON.parse(await readFile(resolve(projectRoot, "config", "upstream-lock.json"), "utf8"));
+const selectedNames = typeof args.select === "string"
+  ? args.select.split(",").map((name) => name.trim()).filter(Boolean)
+  : null;
 const expectedUpstreamCount = Number(args.expectedUpstreamCount);
-if (!Number.isInteger(expectedUpstreamCount) || expectedUpstreamCount < 1) {
+if (!selectedNames && (!Number.isInteger(expectedUpstreamCount) || expectedUpstreamCount < 1)) {
   throw new Error("Pass --expected-upstream-count <number>.");
 }
 
@@ -61,6 +64,84 @@ const disabled = new Set([
 ]);
 const destructivePattern = /(delete|purge|overwrite|dedup|remove|replace)/i;
 const readPattern = /^(get|list|query|read|analyze|check|scan|measure|find|detect|debug|inspect|calculate)_/i;
+
+if (selectedNames) {
+  // Partial sync: only tools whose Revit runtime was integrated from this upstream ref.
+  // Existing entries keep their local status, risk, binding, tags and capabilityKey; only
+  // the upstream contract (description, inputSchema) and provenance are refreshed.
+  const upstreamByName = new Map(tools.map((tool) => [tool.name, tool]));
+  const missing = selectedNames.filter((name) => !upstreamByName.has(name));
+  if (missing.length) {
+    throw new Error(`Selected tools are not in the upstream registry: ${missing.join(", ")}`);
+  }
+  const ownedSelected = selectedNames.filter((name) => agentOwnedNames.has(name));
+  if (ownedSelected.length) {
+    throw new Error(`Agent-owned tools cannot be imported from upstream: ${ownedSelected.join(", ")}`);
+  }
+  const byName = new Map(currentCatalog.map((tool) => [tool.name, tool]));
+  let added = 0;
+  let refreshed = 0;
+  for (const name of selectedNames) {
+    const tool = upstreamByName.get(name);
+    const contract = {
+      version: `upstream-${args.sourceRef.slice(0, 7)}`,
+      description: tool.description || tool.name,
+      inputSchema: tool.inputSchema || { type: "object", properties: {} },
+      source: `shuotao/REVIT_MCP_study@${args.sourceRef}`
+    };
+    const existing = byName.get(name);
+    if (existing) {
+      byName.set(name, { ...existing, ...contract });
+      refreshed += 1;
+    } else {
+      byName.set(name, {
+        toolId: `builtin:${name}`,
+        name,
+        ...contract,
+        status: "experimental",
+        risk: classifyRisk(tool),
+        binding: "portable",
+        tags: ["revit", "builtin"]
+      });
+      added += 1;
+    }
+  }
+  // Keep the existing order so a partial sync produces a reviewable diff; new tools go last.
+  const existingNames = new Set(currentCatalog.map((tool) => tool.name));
+  const merged = [
+    ...currentCatalog.map((tool) => byName.get(tool.name)),
+    ...[...byName.values()].filter((tool) => !existingNames.has(tool.name))
+      .sort((left, right) => left.name.localeCompare(right.name))
+  ];
+  if (new Set(merged.map((tool) => tool.toolId)).size !== merged.length) {
+    throw new Error(`Tool IDs are not unique across ${merged.length} descriptors.`);
+  }
+  console.log(`Selected ${selectedNames.length} upstream tools: ${added} added, ${refreshed} refreshed (${merged.length} total).`);
+  for (const name of selectedNames) {
+    const entry = byName.get(name);
+    console.log(`  ${name}: ${entry.status}/${entry.risk}`);
+  }
+  if (!args.apply) {
+    console.log("Preview only. Pass --apply --ack-runtime-parity after the matching Revit runtime passes build and smoke tests.");
+    process.exit(0);
+  }
+  if (!args.ackRuntimeParity) {
+    throw new Error("Catalog write refused. Pass --ack-runtime-parity only after the matching Revit command runtime has been integrated and tested.");
+  }
+  await writeFile(currentCatalogPath, `${JSON.stringify(merged, null, 2)}\n`, "utf8");
+  console.log(`Wrote ${merged.length} tools to ${currentCatalogPath}`);
+  process.exit(0);
+}
+
+// The stricter of the upstream MCP annotations and the local name convention wins:
+// e.g. check_* tools that draw review markers are mutations upstream, and remove_* stays destructive.
+function classifyRisk(tool) {
+  const annotations = tool.annotations ?? {};
+  if (annotations.destructiveHint === true || destructivePattern.test(tool.name)) return "destructive";
+  if (annotations.readOnlyHint === false) return "reversibleMutation";
+  if (annotations.readOnlyHint === true || readPattern.test(tool.name)) return "readOnly";
+  return "reversibleMutation";
+}
 
 const upstreamCatalog = tools.map((tool) => ({
   toolId: `builtin:${tool.name}`,

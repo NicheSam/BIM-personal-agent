@@ -23,7 +23,7 @@ Codex -> BIM Personal Agent MCP Gateway -> localhost:9686
 
 ## 主要能力
 
-- **工具搜尋與重用**：152 個內部工具，包括 146 個固定上游工具與 6 個 Agent 自有工具；相同 saved-tool source hash 不會產生重複版本或重複編譯。
+- **工具搜尋與重用**：173 個內部工具，包括 167 個上游工具與 6 個 Agent 自有工具；相同 saved-tool source hash 不會產生重複版本或重複編譯。
 - **Element Lens**：以 `builtin:inspect_element_context` 唯讀取得單一元素的 identity、instance/type parameters、位置、輕量幾何、關聯及 view/sheet context。
 - **安全目標判定**：區分目前選取、明確 ElementId、候選覆核、工具回傳與新建元素；只有一個可證明的目標才會自動追蹤。
 - **Dynamic C#**：由 Revit host 管理 Transaction；禁止檔案、網路、程序、反射、P/Invoke、threading、assembly loading 與 document save/open。
@@ -64,7 +64,7 @@ Codex 固定只看見六個公開工具：
 - `run_bim_plan`
 - `execute_dynamic_csharp`
 
-內部 catalog 有 152 個工具：146 個來自固定版本的 `REVIT_MCP_study` runtime，6 個 Agent 自有工具為 `execute_dynamic_csharp`、`get_task_context`、`inspect_element_context`、`create_family_file`、`create_lighting_family_file`、`create_parametric_cabinet_files`。目前狀態為 22 個 `validated`、123 個 `experimental`、7 個 `disabled`。保存的 C# 透過 `search_bim_tools` 與 `run_bim_tool` 重用，不會增加公開 MCP schema。
+內部 catalog 有 173 個工具：167 個來自 `REVIT_MCP_study` runtime（基準 `cfe0739`，另從 `e29f398` 選擇性同步 21 個機電／檢討／視圖工具與既有工具修正），6 個 Agent 自有工具為 `execute_dynamic_csharp`、`get_task_context`、`inspect_element_context`、`create_family_file`、`create_lighting_family_file`、`create_parametric_cabinet_files`。目前狀態為 22 個 `validated`、144 個 `experimental`、7 個 `disabled`。保存的 C# 透過 `search_bim_tools` 與 `run_bim_tool` 重用，不會增加公開 MCP schema。
 
 ## Element Lens 的功能邊界
 
@@ -149,7 +149,7 @@ scripts/     build、package、upstream audit
 
 ## English summary
 
-BIM Personal Agent is a local Revit 2024 execution agent for Codex. It exposes six stable MCP tools, keeps 152 Revit operations in a searchable internal catalog, supports bounded Dynamic C# and saved-tool reuse, and records task-level model impact and verification in a local workbench. Release v0.9.0 includes native family authoring 2.0.3 and parametric cabinet authoring 1.1.0. These authoring tools remain experimental; batch ModelText runtime verification remains pending. See the linked authoring documents and release notes for tested operations and limitations.
+BIM Personal Agent is a local Revit 2024 execution agent for Codex. It exposes six stable MCP tools, keeps 173 Revit operations in a searchable internal catalog, supports bounded Dynamic C# and saved-tool reuse, and records task-level model impact and verification in a local workbench. Release v0.9.0 includes native family authoring 2.0.3 and parametric cabinet authoring 1.1.0. These authoring tools remain experimental; batch ModelText runtime verification remains pending. See the linked authoring documents and release notes for tested operations and limitations.
 
 ## 授權與第三方聲明
 

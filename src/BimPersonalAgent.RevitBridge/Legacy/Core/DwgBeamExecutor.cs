@@ -95,7 +95,13 @@ namespace RevitMCP.Core
             var xBeams = beams.Where(b => b.IsXAligned).ToList();
             var yBeams = beams.Where(b => b.IsYAligned).ToList();
 
-            return new
+            // 提案：@sx89514（issue #150）。選填，預設 false；false 時回傳形狀與舊版完全相同。
+            bool includeGeometry = p["includeGeometry"]?.Value<bool>() ?? false;
+            // 為避免原始線段過多造成回應過大的上限（選填，預設 5000；0 = 不限制）。僅在 includeGeometry 時有效。
+            int maxRawLines = p["maxRawLines"]?.Value<int>() ?? 5000;
+            if (maxRawLines < 0) throw new Exception("maxRawLines 不可為負數（0 = 不限制）");
+
+            var summary = new
             {
                 layerName = layerName,
                 totalBeams = beams.Count,
@@ -108,6 +114,32 @@ namespace RevitMCP.Core
                     isX = b.IsXAligned,
                     isY = b.IsYAligned
                 })
+            };
+            if (!includeGeometry) return summary;
+
+            // includeGeometry：回傳全部中心線與原始線段。Revit 內部單位為英尺，這裡統一換成公釐
+            // （座標來自 GetInstanceGeometry，與建樑/建牆使用的專案座標系相同）。
+            Func<double, double> mm = v => Math.Round(v * FtMm, 1);
+            var rawSource = (maxRawLines > 0 ? lines.Take(maxRawLines) : lines).ToList();
+            return new
+            {
+                summary.layerName,
+                summary.totalBeams,
+                summary.xAlignedCount,
+                summary.yAlignedCount,
+                summary.otherCount,
+                summary.sampleBeams,
+                centerlines = beams.Select(b => new {
+                    sx = mm(b.StartPoint.X), sy = mm(b.StartPoint.Y),
+                    ex = mm(b.EndPoint.X), ey = mm(b.EndPoint.Y),
+                    width_mm = Math.Round(b.WidthMm, 1)
+                }).ToList(),
+                rawLineCount = lines.Count,
+                rawLinesTruncated = rawSource.Count < lines.Count,
+                rawLines = rawSource.Select(l => new[] {
+                    mm(l.GetEndPoint(0).X), mm(l.GetEndPoint(0).Y),
+                    mm(l.GetEndPoint(1).X), mm(l.GetEndPoint(1).Y)
+                }).ToList()
             };
         }
 
@@ -237,7 +269,7 @@ namespace RevitMCP.Core
                             }
                         }
                         if (sym == null) { fail++; continue; }
-                        PlaceBeamInstance(doc, b, bLv, sym, typeMapping, ref ok);
+                        PlaceBeamInstance(doc, b, bLv, sym, typeMapping, ref ok, beamRole);
                     }
                     catch (Exception ex) { fail++; errors.Add(ex.Message); }
                 }
@@ -276,7 +308,7 @@ namespace RevitMCP.Core
                             }
                         }
                         if (sym == null) { fail++; continue; }
-                        PlaceBeamInstance(doc, b, bLv, sym, typeMapping, ref ok);
+                        PlaceBeamInstance(doc, b, bLv, sym, typeMapping, ref ok, beamRole);
                     }
                     catch (Exception ex) { fail++; errors.Add(ex.Message); }
                 }
@@ -329,7 +361,12 @@ namespace RevitMCP.Core
                             else if (obj is PolyLine pl)
                             {
                                 var pts = pl.GetCoordinates();
-                                for (int i = 0; i < pts.Count - 1; i++) result.Add(Line.CreateBound(pts[i], pts[i+1]));
+                                for (int i = 0; i < pts.Count - 1; i++)
+                                {
+                                    // #90 過濾零長（重合頂點）線段，Line.CreateBound 遇零長會丟例外
+                                    if (pts[i].DistanceTo(pts[i + 1]) > 0.005)
+                                        result.Add(Line.CreateBound(pts[i], pts[i + 1]));
+                                }
                             }
                         }
                     }
@@ -357,7 +394,8 @@ namespace RevitMCP.Core
                 bool isY = (angle >= 75 && angle <= 105);
 
                 int bestPair = -1;
-                double bestDist = 2000 * MmFt; 
+                // 上限由下方的 100–2500 mm 範圍檢查決定；原本起始值 2000 mm 讓 2000–2500 mm 的配對永遠選不到。
+                double bestDist = double.MaxValue;
                 
                 for (int j = i + 1; j < lines.Count; j++)
                 {
@@ -480,7 +518,7 @@ namespace RevitMCP.Core
             return pt.DistanceTo(closest) * FtMm;
         }
 
-        static void PlaceBeamInstance(Document doc, BeamData b, Level bLv, FamilySymbol sym, List<string> typeMapping, ref int ok)
+        static void PlaceBeamInstance(Document doc, BeamData b, Level bLv, FamilySymbol sym, List<string> typeMapping, ref int ok, string beamRole)
         {
             if (!sym.IsActive) { sym.Activate(); doc.Regenerate(); }
             if (!typeMapping.Contains(sym.Name) && typeMapping.Count < 10)
@@ -490,19 +528,37 @@ namespace RevitMCP.Core
             XYZ en = new XYZ(b.EndPoint.X, b.EndPoint.Y, bLv.Elevation);
             var inst = doc.Create.NewFamilyInstance(Line.CreateBound(st, en), sym, bLv, StructuralType.Beam);
             if (inst == null) return;
-            try
+
+            // #117 依批次角色設定結構用途：大樑/地樑→Girder、次樑/小樑→Joist。
+            // 對新建樑而言 INSTANCE_STRUCTURAL_USAGE_PARAM 為唯讀，須直接對 FamilyInstance.StructuralUsage 賦值。
+            // 不再吞例外：賦值失敗要讓呼叫端的 catch (Exception ex) { fail++; errors.Add(...) } 看得到。
+            var usage = MapBeamRoleToUsage(beamRole);
+            if (usage.HasValue)
             {
-                var yJust = inst.get_Parameter(BuiltInParameter.Y_JUSTIFICATION);
-                if (yJust != null && !yJust.IsReadOnly) yJust.Set(1); // Center
-
-                var zOff = inst.get_Parameter(BuiltInParameter.Z_OFFSET_VALUE);
-                if (zOff != null && !zOff.IsReadOnly) zOff.Set(0.0);
-
-                var zJust = inst.get_Parameter(BuiltInParameter.Z_JUSTIFICATION);
-                if (zJust != null && !zJust.IsReadOnly) zJust.Set(0); // Top
+                inst.StructuralUsage = usage.Value;
             }
-            catch { }
+
+            var yJust = inst.get_Parameter(BuiltInParameter.Y_JUSTIFICATION);
+            if (yJust != null && !yJust.IsReadOnly) yJust.Set(1); // Center
+
+            var zOff = inst.get_Parameter(BuiltInParameter.Z_OFFSET_VALUE);
+            if (zOff != null && !zOff.IsReadOnly) zOff.Set(0.0);
+
+            var zJust = inst.get_Parameter(BuiltInParameter.Z_JUSTIFICATION);
+            if (zJust != null && !zJust.IsReadOnly) zJust.Set(0); // Top
+
             ok++;
+        }
+
+        /// <summary>將批次樑角色字串對應到 Revit 結構用途；無法判定（空字串或未知）時回傳 null，維持族群預設。</summary>
+        static StructuralInstanceUsage? MapBeamRoleToUsage(string beamRole)
+        {
+            if (string.IsNullOrWhiteSpace(beamRole)) return null;
+            if (beamRole.Contains("次樑") || beamRole.Contains("次梁") ||
+                beamRole.Contains("小樑") || beamRole.Contains("小梁")) return StructuralInstanceUsage.Joist;
+            if (beamRole.Contains("大樑") || beamRole.Contains("大梁") ||
+                beamRole.Contains("地樑") || beamRole.Contains("地梁")) return StructuralInstanceUsage.Girder;
+            return null;
         }
 
         static string FindWorkerScript()

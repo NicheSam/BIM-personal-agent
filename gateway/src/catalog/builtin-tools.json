@@ -1,505 +1,551 @@
 [
-{
-  "toolId": "builtin:create_parametric_cabinet_files",
-  "name": "create_parametric_cabinet_files",
-  "version": "1.1.0",
-  "description": "Create 1-3 independent native parametric electrical cabinet RFAs from bounded plane, dimension, box, editable ModelText and conduit-connector specifications. Each check supplies all parameter values and expected part bounds/port coordinates. Commits and verifies every flex check, restores baseline, saves unique filenames and reopens for verification. Stops on first failure and returns partial results. No existing file overwrite or project load. Direct calls only; not atomic-plan compatible.",
-  "capabilityKey": "family.cabinet.batch-parametric-save-verify",
-  "inputSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "properties": {
-      "jobs": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "name": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 80
-            },
-            "parameters": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "valueMm": {
-                    "type": "number",
-                    "minimum": 0.1,
-                    "maximum": 10000
-                  }
-                },
-                "required": [
-                  "name",
-                  "valueMm"
-                ]
+  {
+    "toolId": "builtin:create_parametric_cabinet_files",
+    "name": "create_parametric_cabinet_files",
+    "version": "1.1.0",
+    "description": "Create 1-3 independent native parametric electrical cabinet RFAs from bounded plane, dimension, box, editable ModelText and conduit-connector specifications. Each check supplies all parameter values and expected part bounds/port coordinates. Commits and verifies every flex check, restores baseline, saves unique filenames and reopens for verification. Stops on first failure and returns partial results. No existing file overwrite or project load. Direct calls only; not atomic-plan compatible.",
+    "capabilityKey": "family.cabinet.batch-parametric-save-verify",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
               },
-              "minItems": 3,
-              "maxItems": 16
-            },
-            "planes": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "axis": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 2
-                  },
-                  "mm": {
-                    "type": "number",
-                    "minimum": -10000,
-                    "maximum": 10000
-                  },
-                  "pinned": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "name",
-                  "axis",
-                  "mm"
-                ]
-              },
-              "minItems": 6,
-              "maxItems": 160
-            },
-            "dimensions": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "refs": {
-                    "type": "array",
-                    "items": {
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 80
                     },
-                    "minItems": 2,
-                    "maxItems": 3
-                  },
-                  "parameter": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  }
-                },
-                "required": [
-                  "refs"
-                ]
-              },
-              "minItems": 3,
-              "maxItems": 200
-            },
-            "parts": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "planes": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 80
-                    },
-                    "minItems": 6,
-                    "maxItems": 6
-                  },
-                  "hidden": {
-                    "type": "boolean"
-                  }
-                },
-                "required": [
-                  "name",
-                  "planes"
-                ]
-              },
-              "minItems": 1,
-              "maxItems": 64
-            },
-            "ports": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "part": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "face": {
-                    "type": "integer",
-                    "minimum": 0,
-                    "maximum": 5
-                  },
-                  "diameterMm": {
-                    "type": "number",
-                    "minimum": 1,
-                    "maximum": 500
-                  }
-                },
-                "required": [
-                  "name",
-                  "part",
-                  "face",
-                  "diameterMm"
-                ]
-              },
-              "minItems": 0,
-              "maxItems": 32
-            },
-            "checks": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "values": {
-                    "type": "object",
-                    "maxProperties": 16,
-                    "additionalProperties": {
+                    "valueMm": {
                       "type": "number",
                       "minimum": 0.1,
                       "maximum": 10000
                     }
                   },
-                  "bounds": {
-                    "type": "object",
-                    "maxProperties": 64,
-                    "additionalProperties": {
+                  "required": [
+                    "name",
+                    "valueMm"
+                  ]
+                },
+                "minItems": 3,
+                "maxItems": 16
+              },
+              "planes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "axis": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2
+                    },
+                    "mm": {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    },
+                    "pinned": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "axis",
+                    "mm"
+                  ]
+                },
+                "minItems": 6,
+                "maxItems": 160
+              },
+              "dimensions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "refs": {
                       "type": "array",
                       "items": {
-                        "type": "number",
-                        "minimum": -10000,
-                        "maximum": 10000
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "minItems": 2,
+                      "maxItems": 3
+                    },
+                    "parameter": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "refs"
+                  ]
+                },
+                "minItems": 3,
+                "maxItems": 200
+              },
+              "parts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "planes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
                       },
                       "minItems": 6,
                       "maxItems": 6
+                    },
+                    "hidden": {
+                      "type": "boolean"
                     }
                   },
-                  "ports": {
-                    "type": "object",
-                    "maxProperties": 32,
-                    "additionalProperties": {
-                      "type": "array",
-                      "items": {
-                        "type": "number",
-                        "minimum": -10000,
-                        "maximum": 10000
-                      },
-                      "minItems": 3,
-                      "maxItems": 3
-                    }
-                  }
+                  "required": [
+                    "name",
+                    "planes"
+                  ]
                 },
-                "required": [
-                  "values",
-                  "bounds",
-                  "ports"
-                ]
+                "minItems": 1,
+                "maxItems": 64
               },
-              "minItems": 4,
-              "maxItems": 12
-            },
-            "derivedParameters": {
-              "type": "array",
-              "maxItems": 4,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
+              "ports": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "part": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "face": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 5
+                    },
+                    "diameterMm": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 500
+                    }
                   },
-                  "total": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "subtract": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  }
+                  "required": [
+                    "name",
+                    "part",
+                    "face",
+                    "diameterMm"
+                  ]
                 },
-                "required": [
-                  "name",
-                  "total",
-                  "subtract"
-                ]
+                "minItems": 0,
+                "maxItems": 32
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "values": {
+                      "type": "object",
+                      "maxProperties": 16,
+                      "additionalProperties": {
+                        "type": "number",
+                        "minimum": 0.1,
+                        "maximum": 10000
+                      }
+                    },
+                    "bounds": {
+                      "type": "object",
+                      "maxProperties": 64,
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -10000,
+                          "maximum": 10000
+                        },
+                        "minItems": 6,
+                        "maxItems": 6
+                      }
+                    },
+                    "ports": {
+                      "type": "object",
+                      "maxProperties": 32,
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "minimum": -10000,
+                          "maximum": 10000
+                        },
+                        "minItems": 3,
+                        "maxItems": 3
+                      }
+                    }
+                  },
+                  "required": [
+                    "values",
+                    "bounds",
+                    "ports"
+                  ]
+                },
+                "minItems": 4,
+                "maxItems": 12
+              },
+              "derivedParameters": {
+                "type": "array",
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "total": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "subtract": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "total",
+                    "subtract"
+                  ]
+                }
+              },
+              "material": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "labels": {
+                "type": "array",
+                "minItems": 0,
+                "maxItems": 24,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "parameter": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "frontPlane": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "zPlane": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "zOffsetMm": {
+                      "type": "number",
+                      "minimum": -10000,
+                      "maximum": 10000
+                    },
+                    "fontMm": {
+                      "type": "number",
+                      "minimum": 5,
+                      "maximum": 100
+                    },
+                    "depthMm": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 5
+                    }
+                  },
+                  "required": [
+                    "parameter",
+                    "text",
+                    "frontPlane",
+                    "zPlane",
+                    "zOffsetMm",
+                    "fontMm",
+                    "depthMm"
+                  ]
+                }
               }
             },
-            "material": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 80
-            },
-            "labels": {
-              "type": "array",
-              "minItems": 0,
-              "maxItems": 24,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "parameter": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "text": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "frontPlane": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "zPlane": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 80
-                  },
-                  "zOffsetMm": {
-                    "type": "number",
-                    "minimum": -10000,
-                    "maximum": 10000
-                  },
-                  "fontMm": {
-                    "type": "number",
-                    "minimum": 5,
-                    "maximum": 100
-                  },
-                  "depthMm": {
-                    "type": "number",
-                    "minimum": 0.1,
-                    "maximum": 5
-                  }
-                },
-                "required": [
-                  "parameter",
-                  "text",
-                  "frontPlane",
-                  "zPlane",
-                  "zOffsetMm",
-                  "fontMm",
-                  "depthMm"
-                ]
-              }
-            }
+            "required": [
+              "name",
+              "parameters",
+              "planes",
+              "dimensions",
+              "parts",
+              "ports",
+              "checks"
+            ]
           },
-          "required": [
-            "name",
-            "parameters",
-            "planes",
-            "dimensions",
-            "parts",
-            "ports",
-            "checks"
-          ]
+          "minItems": 1,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "jobs"
+      ]
+    },
+    "status": "experimental",
+    "risk": "reversibleMutation",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin",
+      "family",
+      "parametric",
+      "cabinet"
+    ],
+    "source": "agent-owned"
+  },
+  {
+    "toolId": "builtin:create_family_file",
+    "name": "create_family_file",
+    "version": "2.0.3",
+    "description": "Create an independent native editable RFA or update a source copy. Supports box, cylinder, profileExtrusion (XY loops), revolution (radius/Z loops about Z), sweep (XY profile and 3D path), explicit void cutTargets and X/Y/Z rotations followed by translation. Curves use start/end and optional arc mid, millimetres. Unique output, no source overwrite or project loading. Reopens and verifies native forms, bounds and volume. Fixed-size geometry; no parameter flex, connectors or photometry. Direct calls only.",
+    "capabilityKey": "family.create-edit-copy-save-verify",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "parts",
+        "metadata"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
         },
-        "minItems": 1,
-        "maxItems": 3
-      }
-    },
-    "required": [
-      "jobs"
-    ]
-  },
-  "status": "experimental",
-  "risk": "reversibleMutation",
-  "binding": "portable",
-  "tags": [
-    "revit",
-    "builtin",
-    "family",
-    "parametric",
-    "cabinet"
-  ],
-  "source": "agent-owned"
-},
-{
-  "toolId": "builtin:create_family_file",
-  "name": "create_family_file",
-  "version": "2.0.3",
-  "description": "Create an independent native editable RFA or update a source copy. Supports box, cylinder, profileExtrusion (XY loops), revolution (radius/Z loops about Z), sweep (XY profile and 3D path), explicit void cutTargets and X/Y/Z rotations followed by translation. Curves use start/end and optional arc mid, millimetres. Unique output, no source overwrite or project loading. Reopens and verifies native forms, bounds and volume. Fixed-size geometry; no parameter flex, connectors or photometry. Direct calls only.",
-  "capabilityKey": "family.create-edit-copy-save-verify",
-  "inputSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "name",
-      "parts",
-      "metadata"
-    ],
-    "properties": {
-      "name": {
-        "type": "string",
-        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-      },
-      "metadata": {
-        "type": "object",
-        "maxProperties": 32,
-        "additionalProperties": {
-          "type": "string",
-          "maxLength": 2000
-        }
-      },
-      "parts": {
-        "type": "array",
-        "minItems": 1,
-        "maxItems": 64,
-        "items": {
+        "metadata": {
           "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "name",
-            "kind",
-            "xMm",
-            "yMm",
-            "zMm",
-            "r",
-            "g",
-            "b"
-          ],
-          "properties": {
-            "name": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-            },
-            "kind": {
-              "enum": [
-                "box",
-                "cylinder",
-                "profileExtrusion",
-                "revolution",
-                "sweep"
-              ]
-            },
-            "xMm": {
-              "type": "number",
-              "minimum": -10000,
-              "maximum": 10000
-            },
-            "yMm": {
-              "type": "number",
-              "minimum": -10000,
-              "maximum": 10000
-            },
-            "zMm": {
-              "type": "number",
-              "minimum": -10000,
-              "maximum": 10000
-            },
-            "widthMm": {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 10000
-            },
-            "depthMm": {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 10000
-            },
-            "heightMm": {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 10000
-            },
-            "r": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 255
-            },
-            "g": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 255
-            },
-            "b": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 255
-            },
-            "rotateXDeg": {
-              "type": "number",
-              "minimum": -360,
-              "maximum": 360
-            },
-            "rotateYDeg": {
-              "type": "number",
-              "minimum": -360,
-              "maximum": 360
-            },
-            "rotateZDeg": {
-              "type": "number",
-              "minimum": -360,
-              "maximum": 360
-            },
-            "startAngleDeg": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 360
-            },
-            "endAngleDeg": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 360
-            },
-            "isVoid": {
-              "type": "boolean"
-            },
-            "cutTargets": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 64,
-              "uniqueItems": true,
-              "items": {
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "kind",
+              "xMm",
+              "yMm",
+              "zMm",
+              "r",
+              "g",
+              "b"
+            ],
+            "properties": {
+              "name": {
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-              }
-            },
-            "profile": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 16,
-              "items": {
+              },
+              "kind": {
+                "enum": [
+                  "box",
+                  "cylinder",
+                  "profileExtrusion",
+                  "revolution",
+                  "sweep"
+                ]
+              },
+              "xMm": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "yMm": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "zMm": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "widthMm": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "depthMm": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "heightMm": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "r": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "g": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "b": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "rotateXDeg": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "rotateYDeg": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "rotateZDeg": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "startAngleDeg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              "endAngleDeg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              "isVoid": {
+                "type": "boolean"
+              },
+              "cutTargets": {
                 "type": "array",
-                "minItems": 2,
+                "minItems": 1,
+                "maxItems": 64,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+                }
+              },
+              "profile": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 128,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start",
+                      "end"
+                    ],
+                    "properties": {
+                      "start": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": -10000,
+                          "maximum": 10000
+                        }
+                      },
+                      "end": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": -10000,
+                          "maximum": 10000
+                        }
+                      },
+                      "mid": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": -10000,
+                          "maximum": 10000
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "path": {
+                "type": "array",
+                "minItems": 1,
                 "maxItems": 128,
                 "items": {
                   "type": "object",
@@ -511,8 +557,8 @@
                   "properties": {
                     "start": {
                       "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
+                      "minItems": 3,
+                      "maxItems": 3,
                       "items": {
                         "type": "number",
                         "minimum": -10000,
@@ -521,8 +567,8 @@
                     },
                     "end": {
                       "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
+                      "minItems": 3,
+                      "maxItems": 3,
                       "items": {
                         "type": "number",
                         "minimum": -10000,
@@ -531,8 +577,8 @@
                     },
                     "mid": {
                       "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
+                      "minItems": 3,
+                      "maxItems": 3,
                       "items": {
                         "type": "number",
                         "minimum": -10000,
@@ -543,357 +589,357 @@
                 }
               }
             },
-            "path": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 128,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "start",
-                  "end"
-                ],
-                "properties": {
-                  "start": {
-                    "type": "array",
-                    "minItems": 3,
-                    "maxItems": 3,
-                    "items": {
-                      "type": "number",
-                      "minimum": -10000,
-                      "maximum": 10000
-                    }
-                  },
-                  "end": {
-                    "type": "array",
-                    "minItems": 3,
-                    "maxItems": 3,
-                    "items": {
-                      "type": "number",
-                      "minimum": -10000,
-                      "maximum": 10000
-                    }
-                  },
-                  "mid": {
-                    "type": "array",
-                    "minItems": 3,
-                    "maxItems": 3,
-                    "items": {
-                      "type": "number",
-                      "minimum": -10000,
-                      "maximum": 10000
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "box",
+                        "cylinder"
+                      ]
                     }
                   }
+                },
+                "then": {
+                  "required": [
+                    "widthMm",
+                    "depthMm",
+                    "heightMm"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "profile"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "path"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "else": {
+                  "required": [
+                    "profile"
+                  ]
                 }
-              }
-            }
-          },
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "kind": {
-                    "enum": [
-                      "box",
-                      "cylinder"
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "profileExtrusion"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "heightMm"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "sweep"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "path"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "path"
                     ]
                   }
                 }
               },
-              "then": {
-                "required": [
-                  "widthMm",
-                  "depthMm",
-                  "heightMm"
-                ],
-                "not": {
-                  "anyOf": [
-                    {
-                      "required": [
-                        "profile"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "path"
-                      ]
+              {
+                "if": {
+                  "properties": {
+                    "isVoid": {
+                      "const": true
                     }
-                  ]
-                }
-              },
-              "else": {
-                "required": [
-                  "profile"
-                ]
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "kind": {
-                    "const": "profileExtrusion"
-                  }
-                }
-              },
-              "then": {
-                "required": [
-                  "heightMm"
-                ]
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "kind": {
-                    "const": "sweep"
-                  }
-                }
-              },
-              "then": {
-                "required": [
-                  "path"
-                ]
-              },
-              "else": {
-                "not": {
+                  },
                   "required": [
-                    "path"
+                    "isVoid"
                   ]
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "isVoid": {
-                    "const": true
-                  }
                 },
-                "required": [
-                  "isVoid"
-                ]
-              },
-              "then": {
-                "required": [
-                  "cutTargets"
-                ]
-              },
-              "else": {
-                "not": {
+                "then": {
                   "required": [
                     "cutTargets"
                   ]
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "kind": {
-                    "const": "revolution"
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "cutTargets"
+                    ]
                   }
                 }
               },
-              "else": {
-                "not": {
-                  "anyOf": [
-                    {
-                      "required": [
-                        "startAngleDeg"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "endAngleDeg"
-                      ]
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "revolution"
                     }
-                  ]
+                  }
+                },
+                "else": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "startAngleDeg"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "endAngleDeg"
+                        ]
+                      }
+                    ]
+                  }
                 }
               }
-            }
-          ]
+            ]
+          }
+        },
+        "sourcePath": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^(?:[A-Za-z]:[\\\\/]|\\\\\\\\).+\\.[rR][fF][aA]$"
+        },
+        "templateName": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[^\\\\/:]+\\.[rR][fF][tT]$"
         }
       },
-      "sourcePath": {
-        "type": "string",
-        "maxLength": 1024,
-        "pattern": "^(?:[A-Za-z]:[\\\\/]|\\\\\\\\).+\\.[rR][fF][aA]$"
-      },
-      "templateName": {
-        "type": "string",
-        "maxLength": 160,
-        "pattern": "^[^\\\\/:]+\\.[rR][fF][tT]$"
+      "not": {
+        "required": [
+          "sourcePath",
+          "templateName"
+        ]
       }
     },
-    "not": {
-      "required": [
-        "sourcePath",
-        "templateName"
-      ]
-    }
-  },
-  "status": "experimental",
-  "risk": "reversibleMutation",
-  "binding": "portable",
-  "tags": [
-    "revit",
-    "builtin",
-    "family",
-    "rfa",
-    "create",
-    "edit"
-  ],
-  "source": "local-family-authoring"
-},
-{
-  "toolId": "builtin:create_lighting_family_file",
-  "name": "create_lighting_family_file",
-  "version": "2.0.3",
-  "description": "Create an independent native editable RFA or update a source copy. Supports box, cylinder, profileExtrusion (XY loops), revolution (radius/Z loops about Z), sweep (XY profile and 3D path), explicit void cutTargets and X/Y/Z rotations followed by translation. Curves use start/end and optional arc mid, millimetres. Unique output, no source overwrite or project loading. Reopens and verifies native forms, bounds and volume. Fixed-size geometry; no parameter flex, connectors or photometry. Direct calls only.",
-  "capabilityKey": "family.lighting.create-save-verify",
-  "inputSchema": {
-    "type": "object",
-    "additionalProperties": false,
-    "required": [
-      "name",
-      "parts",
-      "metadata"
+    "status": "experimental",
+    "risk": "reversibleMutation",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin",
+      "family",
+      "rfa",
+      "create",
+      "edit"
     ],
-    "properties": {
-      "name": {
-        "type": "string",
-        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-      },
-      "metadata": {
-        "type": "object",
-        "maxProperties": 32,
-        "additionalProperties": {
+    "source": "local-family-authoring"
+  },
+  {
+    "toolId": "builtin:create_lighting_family_file",
+    "name": "create_lighting_family_file",
+    "version": "2.0.3",
+    "description": "Create an independent native editable RFA or update a source copy. Supports box, cylinder, profileExtrusion (XY loops), revolution (radius/Z loops about Z), sweep (XY profile and 3D path), explicit void cutTargets and X/Y/Z rotations followed by translation. Curves use start/end and optional arc mid, millimetres. Unique output, no source overwrite or project loading. Reopens and verifies native forms, bounds and volume. Fixed-size geometry; no parameter flex, connectors or photometry. Direct calls only.",
+    "capabilityKey": "family.lighting.create-save-verify",
+    "inputSchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "parts",
+        "metadata"
+      ],
+      "properties": {
+        "name": {
           "type": "string",
-          "maxLength": 2000
-        }
-      },
-      "parts": {
-        "type": "array",
-        "minItems": 1,
-        "maxItems": 64,
-        "items": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+        },
+        "metadata": {
           "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "name",
-            "kind",
-            "xMm",
-            "yMm",
-            "zMm",
-            "r",
-            "g",
-            "b"
-          ],
-          "properties": {
-            "name": {
-              "type": "string",
-              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-            },
-            "kind": {
-              "enum": [
-                "box",
-                "cylinder",
-                "profileExtrusion",
-                "revolution",
-                "sweep"
-              ]
-            },
-            "xMm": {
-              "type": "number",
-              "minimum": -10000,
-              "maximum": 10000
-            },
-            "yMm": {
-              "type": "number",
-              "minimum": -10000,
-              "maximum": 10000
-            },
-            "zMm": {
-              "type": "number",
-              "minimum": -10000,
-              "maximum": 10000
-            },
-            "widthMm": {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 10000
-            },
-            "depthMm": {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 10000
-            },
-            "heightMm": {
-              "type": "number",
-              "minimum": 1,
-              "maximum": 10000
-            },
-            "r": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 255
-            },
-            "g": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 255
-            },
-            "b": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 255
-            },
-            "rotateXDeg": {
-              "type": "number",
-              "minimum": -360,
-              "maximum": 360
-            },
-            "rotateYDeg": {
-              "type": "number",
-              "minimum": -360,
-              "maximum": 360
-            },
-            "rotateZDeg": {
-              "type": "number",
-              "minimum": -360,
-              "maximum": 360
-            },
-            "startAngleDeg": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 360
-            },
-            "endAngleDeg": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 360
-            },
-            "isVoid": {
-              "type": "boolean"
-            },
-            "cutTargets": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 64,
-              "uniqueItems": true,
-              "items": {
+          "maxProperties": 32,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "kind",
+              "xMm",
+              "yMm",
+              "zMm",
+              "r",
+              "g",
+              "b"
+            ],
+            "properties": {
+              "name": {
                 "type": "string",
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
-              }
-            },
-            "profile": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 16,
-              "items": {
+              },
+              "kind": {
+                "enum": [
+                  "box",
+                  "cylinder",
+                  "profileExtrusion",
+                  "revolution",
+                  "sweep"
+                ]
+              },
+              "xMm": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "yMm": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "zMm": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "widthMm": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "depthMm": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "heightMm": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 10000
+              },
+              "r": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "g": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "b": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              "rotateXDeg": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "rotateYDeg": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "rotateZDeg": {
+                "type": "number",
+                "minimum": -360,
+                "maximum": 360
+              },
+              "startAngleDeg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              "endAngleDeg": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 360
+              },
+              "isVoid": {
+                "type": "boolean"
+              },
+              "cutTargets": {
                 "type": "array",
-                "minItems": 2,
+                "minItems": 1,
+                "maxItems": 64,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,79}$"
+                }
+              },
+              "profile": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 16,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 128,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "start",
+                      "end"
+                    ],
+                    "properties": {
+                      "start": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": -10000,
+                          "maximum": 10000
+                        }
+                      },
+                      "end": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": -10000,
+                          "maximum": 10000
+                        }
+                      },
+                      "mid": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number",
+                          "minimum": -10000,
+                          "maximum": 10000
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "path": {
+                "type": "array",
+                "minItems": 1,
                 "maxItems": 128,
                 "items": {
                   "type": "object",
@@ -905,8 +951,8 @@
                   "properties": {
                     "start": {
                       "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
+                      "minItems": 3,
+                      "maxItems": 3,
                       "items": {
                         "type": "number",
                         "minimum": -10000,
@@ -915,8 +961,8 @@
                     },
                     "end": {
                       "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
+                      "minItems": 3,
+                      "maxItems": 3,
                       "items": {
                         "type": "number",
                         "minimum": -10000,
@@ -925,8 +971,8 @@
                     },
                     "mid": {
                       "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
+                      "minItems": 3,
+                      "maxItems": 3,
                       "items": {
                         "type": "number",
                         "minimum": -10000,
@@ -937,208 +983,162 @@
                 }
               }
             },
-            "path": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 128,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "start",
-                  "end"
-                ],
-                "properties": {
-                  "start": {
-                    "type": "array",
-                    "minItems": 3,
-                    "maxItems": 3,
-                    "items": {
-                      "type": "number",
-                      "minimum": -10000,
-                      "maximum": 10000
-                    }
-                  },
-                  "end": {
-                    "type": "array",
-                    "minItems": 3,
-                    "maxItems": 3,
-                    "items": {
-                      "type": "number",
-                      "minimum": -10000,
-                      "maximum": 10000
-                    }
-                  },
-                  "mid": {
-                    "type": "array",
-                    "minItems": 3,
-                    "maxItems": 3,
-                    "items": {
-                      "type": "number",
-                      "minimum": -10000,
-                      "maximum": 10000
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "box",
+                        "cylinder"
+                      ]
                     }
                   }
+                },
+                "then": {
+                  "required": [
+                    "widthMm",
+                    "depthMm",
+                    "heightMm"
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "profile"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "path"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "else": {
+                  "required": [
+                    "profile"
+                  ]
                 }
-              }
-            }
-          },
-          "allOf": [
-            {
-              "if": {
-                "properties": {
-                  "kind": {
-                    "enum": [
-                      "box",
-                      "cylinder"
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "profileExtrusion"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "heightMm"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "sweep"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "path"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "path"
                     ]
                   }
                 }
               },
-              "then": {
-                "required": [
-                  "widthMm",
-                  "depthMm",
-                  "heightMm"
-                ],
-                "not": {
-                  "anyOf": [
-                    {
-                      "required": [
-                        "profile"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "path"
-                      ]
+              {
+                "if": {
+                  "properties": {
+                    "isVoid": {
+                      "const": true
                     }
-                  ]
-                }
-              },
-              "else": {
-                "required": [
-                  "profile"
-                ]
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "kind": {
-                    "const": "profileExtrusion"
-                  }
-                }
-              },
-              "then": {
-                "required": [
-                  "heightMm"
-                ]
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "kind": {
-                    "const": "sweep"
-                  }
-                }
-              },
-              "then": {
-                "required": [
-                  "path"
-                ]
-              },
-              "else": {
-                "not": {
+                  },
                   "required": [
-                    "path"
+                    "isVoid"
                   ]
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "isVoid": {
-                    "const": true
-                  }
                 },
-                "required": [
-                  "isVoid"
-                ]
-              },
-              "then": {
-                "required": [
-                  "cutTargets"
-                ]
-              },
-              "else": {
-                "not": {
+                "then": {
                   "required": [
                     "cutTargets"
                   ]
-                }
-              }
-            },
-            {
-              "if": {
-                "properties": {
-                  "kind": {
-                    "const": "revolution"
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "cutTargets"
+                    ]
                   }
                 }
               },
-              "else": {
-                "not": {
-                  "anyOf": [
-                    {
-                      "required": [
-                        "startAngleDeg"
-                      ]
-                    },
-                    {
-                      "required": [
-                        "endAngleDeg"
-                      ]
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "revolution"
                     }
-                  ]
+                  }
+                },
+                "else": {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "startAngleDeg"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "endAngleDeg"
+                        ]
+                      }
+                    ]
+                  }
                 }
               }
-            }
-          ]
+            ]
+          }
+        },
+        "sourcePath": {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^(?:[A-Za-z]:[\\\\/]|\\\\\\\\).+\\.[rR][fF][aA]$"
+        },
+        "templateName": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[^\\\\/:]+\\.[rR][fF][tT]$"
         }
       },
-      "sourcePath": {
-        "type": "string",
-        "maxLength": 1024,
-        "pattern": "^(?:[A-Za-z]:[\\\\/]|\\\\\\\\).+\\.[rR][fF][aA]$"
-      },
-      "templateName": {
-        "type": "string",
-        "maxLength": 160,
-        "pattern": "^[^\\\\/:]+\\.[rR][fF][tT]$"
+      "not": {
+        "required": [
+          "sourcePath",
+          "templateName"
+        ]
       }
     },
-    "not": {
-      "required": [
-        "sourcePath",
-        "templateName"
-      ]
-    }
+    "status": "experimental",
+    "risk": "reversibleMutation",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin",
+      "family",
+      "lighting",
+      "rfa"
+    ],
+    "source": "local-family-authoring"
   },
-  "status": "experimental",
-  "risk": "reversibleMutation",
-  "binding": "portable",
-  "tags": [
-    "revit",
-    "builtin",
-    "family",
-    "lighting",
-    "rfa"
-  ],
-  "source": "local-family-authoring"
-},
   {
     "toolId": "builtin:get_task_context",
     "name": "get_task_context",
@@ -1912,8 +1912,8 @@
   {
     "toolId": "builtin:analyze_floor_slopes",
     "name": "analyze_floor_slopes",
-    "version": "upstream-cfe0739-local",
-    "description": "分析樓板頂面排水坡度：以 Solid→PlanarFace 法向量與 Z 軸夾角計算每片朝上頂面的坡度百分比，回傳每片樓板的 Min/Max 坡度，並可回寫至指定參數（預設 Comments）。未指定 elementIds 時自動收集 Function=Exterior 的樓板。",
+    "version": "upstream-e29f398",
+    "description": "分析樓板頂面排水坡度：以 Solid→PlanarFace 法向量與 Z 軸夾角計算每片朝上頂面的坡度百分比，回傳每片樓板的 Min/Max 坡度。預設只分析、不寫入模型（不開 Transaction）；只有明確指定 paramName 時才會回寫該參數。未指定 elementIds 時自動收集 Function=Exterior 的樓板。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1926,18 +1926,18 @@
         },
         "paramName": {
           "type": "string",
-          "description": "坡度回寫的目標參數名稱，預設 Comments"
+          "description": "選填。坡度回寫的目標參數名稱；**省略即完全不寫入模型**，分析結果仍會回傳。指定後會覆寫該參數既有內容：填 \"Comments\" 會寫入內建註解參數（BuiltInParameter.ALL_MODEL_INSTANCE_COMMENTS，不受 Revit 介面語言影響），其他名稱則以 LookupParameter 解析自訂／共用參數或本地化顯示名（例如「註解」）"
         }
       }
     },
     "status": "experimental",
-    "risk": "readOnly",
+    "risk": "reversibleMutation",
     "binding": "portable",
     "tags": [
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:list_categories",
@@ -1969,8 +1969,8 @@
   {
     "toolId": "builtin:create_wall",
     "name": "create_wall",
-    "version": "upstream-cfe0739-local",
-    "description": "在 Revit 中建立一面牆。需要指定起點、終點座標和高度。",
+    "version": "upstream-e29f398",
+    "description": "建立非結構直線牆，座標與高度為公釐。可明確指定樓層與基本牆類型；未指定樓層時使用目前平面視圖的樓層，無樓層則報錯。定位線為牆中心線、基準偏移為零。回傳值會揭露實際採用的樓層與牆類型（LevelSource / WallTypeSource）。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1992,12 +1992,29 @@
         },
         "height": {
           "type": "number",
-          "description": "牆高度（公釐）",
+          "exclusiveMinimum": 0,
+          "description": "牆不連續高度（公釐）",
           "default": 3000
+        },
+        "levelId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "基準樓層 ID（選填；與 levelName 同時提供時必須一致）"
+        },
+        "levelName": {
+          "type": "string",
+          "minLength": 1,
+          "description": "基準樓層完整名稱（選填；需唯一且完全相符，找不到就報錯）"
+        },
+        "wallTypeId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "基本牆類型 ID（選填；與 wallType 同時提供時必須一致）"
         },
         "wallType": {
           "type": "string",
-          "description": "牆類型名稱（選填）"
+          "minLength": 1,
+          "description": "基本牆類型完整名稱（選填；找不到或重名時報錯）"
         }
       },
       "required": [
@@ -2014,13 +2031,13 @@
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:create_floor",
     "name": "create_floor",
-    "version": "upstream-cfe0739-local",
-    "description": "在 Revit 中建立樓板。需要指定邊界點座標。",
+    "version": "upstream-e29f398",
+    "description": "在 Revit 中建立樓板。需要指定邊界點座標。回傳值會揭露實際採用的樓層與樓板類型。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -2041,12 +2058,14 @@
         },
         "levelName": {
           "type": "string",
-          "description": "樓層名稱",
+          "minLength": 1,
+          "description": "樓層名稱（找不到會退回最低樓層，並在回傳值的 Warning / LevelFellBackToLowest 回報）",
           "default": "Level 1"
         },
         "floorType": {
           "type": "string",
-          "description": "樓板類型名稱（選填）"
+          "minLength": 1,
+          "description": "樓板類型名稱（選填；可用「族群名: 類型名」。指定了卻找不到或重名會報錯，未指定則用專案預設並以 FloorTypeSource 回報）"
         }
       },
       "required": [
@@ -2060,12 +2079,12 @@
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:create_door",
     "name": "create_door",
-    "version": "upstream-cfe0739-local",
+    "version": "upstream-e29f398",
     "description": "在指定的牆上建立門。可指定 sourceElementId 來複製現有門的類型、instance 參數與 facing/hand 朝向。",
     "inputSchema": {
       "type": "object",
@@ -2084,7 +2103,8 @@
         },
         "doorType": {
           "type": "string",
-          "description": "門類型名稱（選填）"
+          "minLength": 1,
+          "description": "門類型名稱（選填；可用「族群名: 類型名」。指定了卻找不到或重名會報錯，不會自動換成別的類型）"
         },
         "sourceElementId": {
           "type": "number",
@@ -2104,12 +2124,12 @@
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:create_window",
     "name": "create_window",
-    "version": "upstream-cfe0739-local",
+    "version": "upstream-e29f398",
     "description": "在指定的牆上建立窗。可指定 sourceElementId 來複製現有窗的類型、instance 參數與 facing/hand 朝向。",
     "inputSchema": {
       "type": "object",
@@ -2128,7 +2148,8 @@
         },
         "windowType": {
           "type": "string",
-          "description": "窗類型名稱（選填）"
+          "minLength": 1,
+          "description": "窗類型名稱（選填；可用「族群名: 類型名」。指定了卻找不到或重名會報錯，不會自動換成別的類型）"
         },
         "sourceElementId": {
           "type": "number",
@@ -2148,7 +2169,7 @@
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:get_wall_info",
@@ -2812,7 +2833,7 @@
       }
     },
     "status": "experimental",
-    "risk": "readOnly",
+    "risk": "reversibleMutation",
     "binding": "portable",
     "tags": [
       "revit",
@@ -2876,7 +2897,7 @@
       ]
     },
     "status": "experimental",
-    "risk": "readOnly",
+    "risk": "reversibleMutation",
     "binding": "portable",
     "tags": [
       "revit",
@@ -3947,8 +3968,8 @@
   {
     "toolId": "builtin:check_smoke_exhaust_windows",
     "name": "check_smoke_exhaust_windows",
-    "version": "upstream-cfe0739-local",
-    "description": "排煙窗檢討：檢查天花板下 80cm 內可開啟窗面積是否 ≥ 區劃面積 2%。同時判定無窗居室。法源：建技規§101① + 消防§188。自動上色：綠=全開、黃=折減、紅=固定。",
+    "version": "upstream-e29f398",
+    "description": "排煙窗檢討：檢查天花板下 80cm 內可開啟窗面積是否 ≥ 區劃面積 2%。窗型採推射/外推、推開/平開、橫拉、固定的明確分類，並可傳入專案係數與未知窗型假設；假設值會保留人工確認標記。法源：建技規§101① + 消防設置標準§188。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -3981,6 +4002,38 @@
             "type": "string"
           },
           "description": "非居室排除關鍵字"
+        },
+        "casementOpeningRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "推開/平開窗有效面積係數；預設 1.0（可完整開啟），實際開啟角度受限時可調低",
+          "default": 1
+        },
+        "slidingOpeningRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "橫拉窗有效面積係數；按整樘窗面積計時預設 0.5",
+          "default": 0.5
+        },
+        "projectedOpeningRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "推射/外推/上懸窗有效面積係數；預設 1.0（可完整開啟），實際開啟角度受限時可調低",
+          "default": 1
+        },
+        "unknownWindowAssumption": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "projected",
+            "casement",
+            "sliding"
+          ],
+          "description": "無法由族群名稱判定時的暫定窗型；仍標記需人工確認",
+          "default": "manual"
         }
       },
       "required": [
@@ -3988,19 +4041,19 @@
       ]
     },
     "status": "experimental",
-    "risk": "readOnly",
+    "risk": "reversibleMutation",
     "binding": "portable",
     "tags": [
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:check_floor_effective_openings",
     "name": "check_floor_effective_openings",
-    "version": "upstream-cfe0739-local",
-    "description": "無開口樓層判定：檢查樓層外牆有效開口面積是否 ≥ 樓地板面積 1/30。法源：消防§4 + §28③。",
+    "version": "upstream-e29f398",
+    "description": "無開口樓層判定：檢查樓層外牆有效開口面積是否 ≥ 樓地板面積 1/30。法源：消防設置標準§4 + §28第1項第3款。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -4019,13 +4072,13 @@
       ]
     },
     "status": "experimental",
-    "risk": "readOnly",
+    "risk": "reversibleMutation",
     "binding": "portable",
     "tags": [
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:create_section_view",
@@ -4266,7 +4319,7 @@
   {
     "toolId": "builtin:export_smoke_review_excel",
     "name": "export_smoke_review_excel",
-    "version": "upstream-cfe0739-local",
+    "version": "upstream-e29f398",
     "description": "匯出排煙窗檢討 Excel 報告（.xlsx），含樓層總覽、房間明細、窗戶明細、改善建議、§101補充檢討（排風量提醒+中央管理室偵測）五個工作表。",
     "inputSchema": {
       "type": "object",
@@ -4282,6 +4335,38 @@
             "ceiling_element"
           ],
           "default": "room_parameter"
+        },
+        "casementOpeningRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "須與檢討呼叫一致",
+          "default": 1
+        },
+        "slidingOpeningRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "須與檢討呼叫一致",
+          "default": 0.5
+        },
+        "projectedOpeningRatio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "須與檢討呼叫一致",
+          "default": 1
+        },
+        "unknownWindowAssumption": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "projected",
+            "casement",
+            "sliding"
+          ],
+          "description": "須與檢討呼叫一致",
+          "default": "manual"
         },
         "outputPath": {
           "type": "string",
@@ -4299,7 +4384,7 @@
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:analyze_smoke_detectors",
@@ -4637,7 +4722,7 @@
       ]
     },
     "status": "experimental",
-    "risk": "readOnly",
+    "risk": "reversibleMutation",
     "binding": "portable",
     "tags": [
       "revit",
@@ -5462,7 +5547,7 @@
   {
     "toolId": "builtin:preview_dwg_beams",
     "name": "preview_dwg_beams",
-    "version": "upstream-cfe0739-local",
+    "version": "upstream-e29f398",
     "description": "解析 CAD 指定圖層中的雙線幾何，預覽識別到的樑中心線資訊（區分 X 向與 Y 向）。此工具不會建立任何 Revit 元素，僅回傳解析結果供確認數量。建議在執行 create_beams_from_dwg 前先呼叫此工具確認數量。",
     "inputSchema": {
       "type": "object",
@@ -5470,6 +5555,15 @@
         "layerName": {
           "type": "string",
           "description": "CAD 圖層名稱，請從 get_dwg_beam_layers 回傳的清單中選擇樑輪廓圖層"
+        },
+        "includeGeometry": {
+          "type": "boolean",
+          "description": "（選填，預設 false）true 時額外回傳全部中心線座標（centerlines: sx/sy/ex/ey/width_mm）與該圖層原始線段（rawLineCount、rawLines: [x1,y1,x2,y2]，公釐），可用於牆等其他雙線構件的分析。"
+        },
+        "maxRawLines": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "（選填，預設 5000，0 = 不限制，不可為負）僅在 includeGeometry 為 true 時有效：rawLines 最多回傳幾段，超過時 rawLinesTruncated 為 true（rawLineCount 仍為實際總數）。"
         }
       },
       "required": [
@@ -5483,12 +5577,12 @@
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:create_beams_from_dwg",
     "name": "create_beams_from_dwg",
-    "version": "upstream-cfe0739-local",
+    "version": "upstream-e29f398",
     "description": "從 CAD 指定圖層建立 Revit 結構樑（必須搭配文字標注圖層）。\n重要：建議按類型分批執行（先大樑、再次樑、再地樑），\n每批只處理一個線條圖層與對應的文字圖層。\n使用 beamRole 參數標示目前處理的批次。",
     "inputSchema": {
       "type": "object",
@@ -5515,7 +5609,7 @@
         },
         "beamRole": {
           "type": "string",
-          "description": "（選填）標示此批次處理的樑角色，例如「大樑」、「次樑」、「地樑」。用於回報顯示。"
+          "description": "（選填）標示此批次處理的樑角色，例如「大樑」、「次樑」、「地樑」。除回報顯示外，也用於設定樑的結構用途：大樑／地樑→大樑(Girder)、次樑→格柵樑(Joist)。"
         }
       },
       "required": [
@@ -5530,7 +5624,7 @@
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:link_cad_to_view",
@@ -5868,7 +5962,7 @@
   {
     "toolId": "builtin:detect_clashes",
     "name": "detect_clashes",
-    "version": "upstream-cfe0739-local",
+    "version": "upstream-e29f398",
     "description": "執行 MEP 管線（連結模型）與 CSA 結構體（主模型）的碰撞偵測，使用 Curve-to-Solid 策略：MEP 抽中心線、CSA 保留實體、計算穿透線段。回傳每筆碰撞的入口/出口座標、貫穿長度、截面積、佔用體積，以及依系統/依 CSA 品類的統計摘要。",
     "inputSchema": {
       "type": "object",
@@ -5916,6 +6010,10 @@
           "type": "object",
           "description": "CSA 結構來源（通常為主模型）",
           "properties": {
+            "linkInstanceId": {
+              "type": "number",
+              "description": "連結模型 ID；為 0 或省略時從主模型讀取"
+            },
             "categories": {
               "type": "array",
               "items": {
@@ -5962,7 +6060,7 @@
       "revit",
       "builtin"
     ],
-    "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb"
   },
   {
     "toolId": "builtin:colorize_clashes",
@@ -7351,5 +7449,1194 @@
       "builtin"
     ],
     "source": "shuotao/REVIT_MCP_study@cfe0739+local"
+  },
+  {
+    "toolId": "builtin:batch_modify_elements",
+    "name": "batch_modify_elements",
+    "version": "upstream-e29f398",
+    "description": "安全地批次調整現有模型（改參數、換類型、移動、複製、旋轉），全部包在同一個交易群組，任一步失敗就整批回滾。預設 dryRun=true：實際跑過 Revit 的接合/約束/警告檢查後回滾，回報每個元素修改前後的值與會產生的警告，模型不變。流程：先 dryRun 檢查 → 向使用者說明結果 → 取得同意後 dryRun=false 正式執行（可在 Revit Ctrl+Z 復原）。參數值以專案顯示單位解讀（台灣專案通常 mm）。位移與旋轉中心一律 mm。不支援刪除（請用 delete_element）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "operations": {
+          "type": "array",
+          "description": "依序執行的操作（最多 200）",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "set_parameter",
+                  "change_type",
+                  "move",
+                  "copy",
+                  "rotate"
+                ]
+              },
+              "elementIds": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "parameterName": {
+                "type": "string",
+                "description": "set_parameter：參數名稱（顯示名稱或 BuiltInParameter 名稱）"
+              },
+              "value": {
+                "description": "set_parameter：新值。數值依專案單位；樓層/類型/材料參數可給名稱；是否參數可給 true/false"
+              },
+              "target": {
+                "type": "string",
+                "enum": [
+                  "instance",
+                  "type"
+                ],
+                "description": "set_parameter：改實例或類型參數（預設 instance；type 會影響同類型所有實例）"
+              },
+              "typeName": {
+                "type": "string",
+                "description": "change_type：目標類型名稱"
+              },
+              "familyName": {
+                "type": "string",
+                "description": "change_type：類型名稱重複時指定族群名稱"
+              },
+              "typeId": {
+                "type": "number",
+                "description": "change_type：目標類型 ID"
+              },
+              "dx": {
+                "type": "number",
+                "description": "move/copy：X 位移 mm"
+              },
+              "dy": {
+                "type": "number",
+                "description": "move/copy：Y 位移 mm"
+              },
+              "dz": {
+                "type": "number",
+                "description": "move/copy：Z 位移 mm"
+              },
+              "angleDeg": {
+                "type": "number",
+                "description": "rotate：角度（逆時針為正）"
+              },
+              "centerX": {
+                "type": "number",
+                "description": "rotate：旋轉中心 X mm（省略 = 元素外框中心）"
+              },
+              "centerY": {
+                "type": "number",
+                "description": "rotate：旋轉中心 Y mm"
+              }
+            },
+            "required": [
+              "action",
+              "elementIds"
+            ]
+          }
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "試跑不改模型（預設 true）"
+        },
+        "rollbackOnWarning": {
+          "type": "boolean",
+          "description": "出現任何 Revit 警告也整批回滾（預設 false）"
+        },
+        "transactionName": {
+          "type": "string",
+          "description": "交易名稱（Revit 復原清單顯示為「AI: 名稱」）"
+        }
+      },
+      "required": [
+        "operations"
+      ]
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "reversibleMutation",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:capture_view_image",
+    "name": "capture_view_image",
+    "version": "upstream-e29f398",
+    "description": "把指定視圖（省略 = 目前作用中的視圖）匯出成點陣圖並直接回傳影像，讓 AI 看得見 Revit 畫面，不必再請使用者手動截圖。用於：確認一項圖形設定實際長什麼樣、判斷 hatch 密度與配色、排查「明明設了卻看不到」的問題、驗收批次操作的結果。只讀模型、只寫系統暫存檔（預設用完即刪），不異動 Revit 模型。明細表（Schedule）與瀏覽器類視圖無法匯出會直接報錯；視圖樣板本身也不行。影像過大時會自動降一階解析度重匯並在 Warnings 說明。觸發條件：使用者提到截圖、擷取畫面、看一下畫面、這樣對不對、幫我確認圖面、screenshot、capture view、或需要目視排查顯示問題。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "viewId": {
+          "type": "number",
+          "description": "目標視圖的 ElementId（省略 = 目前作用中的視圖）"
+        },
+        "pixelSize": {
+          "type": "number",
+          "description": "輸出影像的邊長像素（依 fitDirection 決定是寬或高），範圍 200-4000，預設 1600。想看細節就調高，但超過 4MB 會自動降階。",
+          "minimum": 200,
+          "maximum": 4000
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "png",
+            "jpg"
+          ],
+          "description": "影像格式。png 對線稿壓縮效果好（預設）；jpg 檔案較小，適合著色／擬真視圖。",
+          "default": "png"
+        },
+        "fitDirection": {
+          "type": "string",
+          "enum": [
+            "horizontal",
+            "vertical"
+          ],
+          "description": "pixelSize 套用在哪個方向。horizontal = 指定寬度（預設）；vertical = 指定高度。",
+          "default": "horizontal"
+        },
+        "keepFile": {
+          "type": "boolean",
+          "description": "true = 保留暫存圖檔並在 SavedPath 回傳路徑；false（預設）= 回傳後即刪除",
+          "default": false
+        }
+      },
+      "required": []
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:check_beam_clear_height",
+    "name": "check_beam_clear_height",
+    "version": "upstream-e29f398",
+    "description": "梁下淨高檢討（含連結的結構模型）：沿每支梁取樣，量測梁底到下方第一片樓板頂面的淨高，與要求值比較；同時量測梁底到天花板頂的管線可用空間與天花高度。回傳不合格清單、各樓層最小淨高，可選擇在模型放置檢討標記或在「AI檢討_結果3D」上色。方法見 domain/beam-clear-height-check.md。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "requiredClearHeightMm": {
+          "type": "number",
+          "description": "要求的梁下淨高 mm。必填、無預設值：依法規或設計條件由使用者指定（例如停車空間依 domain/parking-clearance-check.md）"
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "只檢討這些樓層的空間（樓層名稱，例如 [\"3F\",\"4F\"]）。以空間所在樓層為準：3F 代表 3F 樓板到 4F 之間。省略 = 全部樓層"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "要量測其下方淨高的類別（預設 [\"beams\"]；也可加 ducts、pipes、cable_trays 量管線下淨高）"
+        },
+        "includeLinks": {
+          "type": "boolean",
+          "description": "包含連結模型的梁與樓板（預設 true）"
+        },
+        "includeCeilings": {
+          "type": "boolean",
+          "description": "同時量測天花板（預設 true）"
+        },
+        "minCeilingSpaceMm": {
+          "type": "number",
+          "description": "梁底到天花頂至少要留的管線空間 mm；不足者標 CEILING_SPACE_LOW（預設不檢查）"
+        },
+        "samplesPerBeam": {
+          "type": "number",
+          "description": "每支梁取樣點數（預設 5）"
+        },
+        "includePassed": {
+          "type": "boolean",
+          "description": "清單也列出合格的梁（預設 false）"
+        },
+        "maxResults": {
+          "type": "number",
+          "description": "清單最多筆數（預設 300）"
+        },
+        "createMarkers": {
+          "type": "boolean",
+          "description": "在不合格位置放置檢討標記（一般模型，可用 clear_review_markers 清除；預設 false）"
+        },
+        "highlightInView": {
+          "type": "boolean",
+          "description": "在「AI檢討_結果3D」把主模型中的不合格元素上紅色（預設 false）"
+        }
+      },
+      "required": [
+        "requiredClearHeightMm"
+      ]
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "reversibleMutation",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:check_mep_spacing",
+    "name": "check_mep_spacing",
+    "version": "upstream-e29f398",
+    "description": "管線間預留淨距檢討（管、風管、電纜架、導線管；含連結模型、含保溫）：找出彼此淨距小於要求或已碰撞的管段，可用 rules 依類別組合設定不同淨距，可用 checkAgainst 同時檢查管線與梁/柱等結構的淨距。經由管件相連的同一路由不互相比較。方法見 domain/mep-spacing-clearance-check.md。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "clearanceMm": {
+          "type": "number",
+          "description": "要求淨距 mm（外緣到外緣，含保溫）。必填、無預設值：使用者未指定時先詢問，不可自行代入慣例值"
+        },
+        "rules": {
+          "type": "array",
+          "description": "依類別組合覆寫淨距，例如 [{a:\"ducts\",b:\"cable_trays\",clearanceMm:150}]",
+          "items": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "type": "string"
+              },
+              "b": {
+                "type": "string"
+              },
+              "clearanceMm": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "a",
+              "b",
+              "clearanceMm"
+            ]
+          }
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "要檢討的管線類別（預設 pipes, ducts, cable_trays, conduits）"
+        },
+        "checkAgainst": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "另外檢查管線與這些類別的淨距，例如 [\"beams\",\"structural_columns\"]（預設不檢查）"
+        },
+        "againstClearanceMm": {
+          "type": "number",
+          "description": "管線與 checkAgainst 類別的要求淨距 mm（預設同 clearanceMm）"
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "只檢討這些樓層的空間（樓層名稱，例如 [\"3F\",\"4F\"]）。以空間所在樓層為準：3F 代表 3F 樓板到 4F 之間。省略 = 全部樓層"
+        },
+        "includeLinks": {
+          "type": "boolean",
+          "description": "包含連結模型（預設 true）"
+        },
+        "includeInsulation": {
+          "type": "boolean",
+          "description": "外徑加計保溫厚度（預設 true）"
+        },
+        "maxResults": {
+          "type": "number",
+          "description": "清單最多筆數（預設 300）"
+        },
+        "createMarkers": {
+          "type": "boolean",
+          "description": "在問題位置放置檢討標記（預設 false）"
+        },
+        "highlightInView": {
+          "type": "boolean",
+          "description": "在「AI檢討_結果3D」把主模型中的相關元素上橘色（預設 false）"
+        }
+      },
+      "required": [
+        "clearanceMm"
+      ]
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "reversibleMutation",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:clear_review_markers",
+    "name": "clear_review_markers",
+    "version": "upstream-e29f398",
+    "description": "清除 check_beam_clear_height / check_mep_spacing 放置的檢討標記（只刪除本工具建立的標記）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "checkName": {
+          "type": "string",
+          "enum": [
+            "beam_clear_height",
+            "mep_spacing"
+          ],
+          "description": "只清除某一種檢討的標記（省略 = 全部）"
+        }
+      }
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "reversibleMutation",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:create_duct_system",
+    "name": "create_duct_system",
+    "version": "upstream-e29f398",
+    "description": "把一組風口與一台設備組成 Revit 風管系統（MechanicalSystem）。equipmentId 可省略，用於建立「已決定獨立成系統但設備尚未選定」的中間狀態（端點未歸屬任何系統代表還沒決定，已建系統但設備欄空白代表已決定獨立、設備待補）——省略時會把 baseConnector 傳 null 呼叫 Revit API；Revit API 文件明載 baseEquipmentConnector 為選填、允許傳 null（\"The base equipment is optional for the system, so this argument may be null.\"），但此路徑目前僅為文件契約推導，執行期尚未實測，若實測發現與文件不符，例外訊息會原樣往上拋，不做替代方案。equipmentId、equipmentConnectorIndex、equipmentConnectorId 顯式傳 null 等同省略該參數。terminalIds 每筆若解析失敗（找不到元素、非 FamilyInstance、非整數 ElementId、該風口沒有任何 Connector、與 equipmentId 重複、在 terminalIds 內重複、Connector 已隸屬其他系統、方向或 Domain 不符、該風口有多於一個 HVAC Connector（本工具假設風口只有單一風管接頭，不自動挑選））都只記入該筆 TerminalResults 的 Error，不中止其餘風口；但全部風口都失敗時不建立系統，直接整體報錯。TerminalResults 陣列每筆對齊輸入 terminalIds 的同一位置，附 Index（輸入陣列位置，從 0 起算）、ElementId（terminalIds 該筆解析出的整數值；只有當這筆輸入本身不是合法整數時才為 null，一旦成功解析出整數，即使後續驗證失敗——與 equipmentId 重複、terminalIds 內重複、找不到元素、非 FamilyInstance、Connector 已隸屬其他系統等——ElementId 仍會回填該值方便對應是哪一筆，不會因為失敗就抹成 null，也不會用 0 這種本身合法的 ElementId 當失敗標記）、Success、Error、ConnectorIndex（該風口採用的 HVAC connector 在排序後清單中的位置索引，只有 Success=true 時才有值，其餘為 null）；另有 SystemNameAfter，只在該筆 Success=true 且整體 CommitStatus='Committed' 時才有值，其餘情況為 null；其值即頂層 SystemName 的逐筆複本。設備上常有多個 Connector（送風/回風/排風/水路/電源），選錯不會報錯、只會接成錯的系統類型：本工具依 systemType 篩選 Domain.DomainHvac 且 DuctSystemType 或 Direction 相符者，剛好 1 個才自動採用並在 EquipmentConnector 完整回報其 Index/ConnectorId/DuctSystemType/Direction/Shape/Origin（部分族群的非流體 Connector 讀取 Direction/Shape/Origin 會拋例外，已包 try/catch，讀不到回 \"N/A\"）；未帶 equipmentId 時 EquipmentConnector 為 null；找到 0 個或多於 1 個一律拋例外並在訊息列出全部候選，多於 1 個時請改用 equipmentConnectorIndex（清單位置索引，本工具已先依 Connector.Id 排序才建立索引，故同一族群在接頭數不變時穩定；但族群重載後若接頭增減，索引會位移且不會報錯，需跨次呼叫穩定指定同一接頭時請用 equipmentConnectorId）或 equipmentConnectorId（Connector.Id，穩定識別）明確指定，不會靜默取第一個；equipmentConnectorIndex/equipmentConnectorId 指定的 Connector 仍會驗證 DuctSystemType/Direction 是否與 systemType 相符，不符會拋例外（不會只驗 Domain 就放行）。設備或風口的 Connector 若已隸屬其他系統，Revit 不允許加入第二個系統，本工具會在對應的錯誤訊息中列出既有系統的 ElementId 與名稱。回傳的 SystemId 是新建立的 MechanicalSystem 的 ElementId，讀取時機在 trans.Commit() 之後——CommitStatus 非 'Committed'（交易未成功提交）或讀取本身失敗時為 null，此時沒有系統可供後續工具引用。SystemType 是實際採用的系統類型（即 systemType 參數解析後的值），恆有值、不受 CommitStatus 影響。EquipmentId 是實際採用的設備 ElementId，在設備 Connector 解析成功時（早於交易 Commit）就已決定；未帶 equipmentId 時為 null。SystemName 是實際生效的系統名稱，於 Commit 之後讀回；CommitStatus 非 Committed 或讀取失敗時為 null、不補值。SystemFlowReadBack 是建立後從系統本身讀回的總流量，不是呼叫端寫進去的，是 Revit 依系統成員實際計算的結果——但只有在回傳的 IsWellConnected=true 時才是有效計算值；IsWellConnected=false（例如風口已放置但風管尚未繪製，系統未良好連接）時 Revit 文件明載該計算參數無效，請勿用於驗算，回傳的 Note 會註明原因。IsWellConnected 讀 MechanicalSystem.IsWellConnected，CommitStatus 非 Committed 或讀取失敗時為 null。回傳同時附 SystemIsEmpty（讀 MEPSystem.IsEmpty），CommitStatus 非 Committed 或讀取失敗時同樣為 null、不補值。若有設備，一併讀回其 Air Flow 參數放進 EquipmentAirFlowReadBack（附 IsReadOnly 供核對是否唯讀；若該族群同名參數有多個，Ambiguous=true 且讀取的是 Revit GetParameters() 回傳的第一筆，比對結果依 Revit 文件為隨機且可能變動）。兩者都拆成 Found/DisplayValue（顯示值）/RawValue（內部值）/CalculationValid/IsReadOnly/Ambiguous/Note 欄位，互不補值。回傳另附 ActualMemberCount（系統實際成員數，讀不到為 null）與 ExpectedMemberCount（= SuccessCount；Revit API 文件明載 MEPSystem.Elements 不含 base equipment 或 panel，故預期成員數只算風口成功筆數、不含設備）供交叉比對，不一致時 MemberCountMismatch=true。設備是否已掛上系統由獨立欄位 BaseEquipmentAttached 回報（true/false；交易非 Committed 或讀取失敗時為 null，不補值），不混進成員數比對。整批在單一 Transaction 內完成；systemName 有給時嘗試命名，但 Revit 要求系統名稱在專案內唯一，撞名時系統仍會建立並保留 Revit 自動產生的名稱，命名失敗的原因放在 SystemNameError（不會整批 rollback），你要求的原始名稱回報在 SystemNameRequested。回傳的 CommitStatus 是 Transaction.Commit() 的實際回傳狀態，Success 欄位同時要求 CommitStatus='Committed' 且所有風口都成功；CommitStatus 非 Committed 時 CommitError 會說明、且不會讀回任何流量或系統成員資訊（避免對已回滾的元素讀值）。TerminalCount 是輸入 terminalIds 的總筆數（不論成敗）；SuccessCount／FailureCount 分別是成功／失敗筆數，兩者相加等於 TerminalCount。FailureCount=0 不等於整體 Success=true——即使所有風口都解析成功，只要 CommitStatus 不是 'Committed'，Success 仍為 false，請兩個欄位一起看。本工具的 MCP timeout 為 30 秒且逾時不會回滾——若逾時，Revit 端交易仍可能已提交，請務必用 query_elements_with_filter 或 get_element_info 核對模型實際狀態後再重試。直接重試會失敗——第一次已提交時，設備與風口的 Connector 已隸屬該系統，本工具會在設備端直接中止、或全部風口都記為失敗後因無可用成員而整體報錯（與 systemName 是否重複無關；名稱撞名本身不會讓呼叫失敗，只會填 SystemNameError）。作用視圖為明細表時，Revit 會在每次模型變更後重算整張表，依 domain/tool-capability-boundary.md L17 實測這會顯著提高逾時機率，回傳的 PerformanceWarning 會提醒（不擋執行），建議先用 set_active_view 切到一般平面圖再執行；回傳附 ElapsedMs 供核對耗時。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "systemType": {
+          "type": "string",
+          "description": "風管系統類型：SupplyAir（送風）/ ReturnAir（回風）/ ExhaustAir（排風），大小寫不敏感，對應 Revit DuctSystemType。只接受這三個名稱字串，不接受數字或逗號清單。"
+        },
+        "terminalIds": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "要納入系統的風口（Air Terminal）ElementId 清單，至少一筆，須為整數。逐筆驗證是否有 Connector、其 HVAC Connector 的 Domain 與方向（依 systemType 推定應有的流向）、是否恰好只有一個 HVAC Connector（本工具假設風口只有單一風管接頭，不自動挑選）、是否已隸屬其他系統、是否與 equipmentId 重複、是否在本清單內重複，任一項不符會記入該筆 TerminalResults 的 Error，不中止其餘。"
+        },
+        "equipmentId": {
+          "type": "number",
+          "description": "設備（Mechanical Equipment）ElementId，可省略——省略時建立「已決定獨立成系統但設備尚未選定」的系統（baseConnector 傳 null，依 Revit API 文件此參數為選填）。若給定，會依 systemType 從設備的 Connector 篩選 Domain.DomainHvac 且 DuctSystemType 或 Direction 相符者；剛好 1 個才自動採用，0 個或多於 1 個一律拋例外（多於 1 個時請改用 equipmentConnectorIndex 或 equipmentConnectorId 明確指定，不會靜默取第一個）。傳 null 等同省略。"
+        },
+        "equipmentConnectorIndex": {
+          "type": "number",
+          "description": "當 equipmentId 的設備有多個符合 systemType 的候選 Connector 時，用這個索引明確指定要用哪一個（對應例外訊息或 EquipmentConnector.Index 的位置索引，從 0 起算）。注意：這是清單位置索引，本工具已先依 Connector.Id 排序才建立索引，故同一族群在接頭數不變時穩定；但族群重載後若接頭增減，索引會位移且不會報錯，需跨次呼叫穩定指定同一接頭時請改用 equipmentConnectorId。指定的 Connector 仍會驗證 DuctSystemType/Direction 是否與 systemType 相符。候選只有 1 個時可省略。傳 null 等同省略。沒有 equipmentId 時不可給此參數。"
+        },
+        "equipmentConnectorId": {
+          "type": "number",
+          "description": "以 Revit 的 Connector.Id（穩定識別，自 Revit 2016 起提供，不受列舉順序影響）明確指定要用哪個設備 Connector，優先於 equipmentConnectorIndex。命中 0 個或多於 1 個都拋例外並列出候選。指定的 Connector 仍會驗證 DuctSystemType/Direction 是否與 systemType 相符。沒有 equipmentId 時不可給此參數。傳 null 等同省略。"
+        },
+        "systemName": {
+          "type": "string",
+          "description": "建立後要嘗試設定的系統名稱，省略則沿用 Revit 自動產生的名稱。Revit 要求系統名稱在專案內唯一，撞名時系統仍會建立並保留自動名稱，不會整批 rollback，失敗原因會放在回傳的 SystemNameError；你給的原始值回報在 SystemNameRequested，實際生效的名稱在 SystemName。"
+        }
+      },
+      "required": [
+        "systemType",
+        "terminalIds"
+      ]
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "reversibleMutation",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:create_view_filter",
+    "name": "create_view_filter",
+    "version": "upstream-e29f398",
+    "description": "建立視圖篩選器（ParameterFilterElement）並套用到指定視圖，含圖形覆寫。這是「規則式」上色：規則命中哪些元素就套哪種表現法，新增的元素會自動納入，改參數值就改顏色——與 override_element_graphics 的逐個元素覆寫不同，後者不是規則、不涵蓋新元素、也看不出意圖。回傳 MatchedElementCount 讓你立刻知道規則在該視圖內實際命中幾個元素（0 代表規則沒抓到東西，通常是參數值寫錯或元素不在視圖範圍內）。參數名稱請先用 get_filterable_parameters 確認。同名篩選器存在時預設報錯，帶 overwriteExisting=true 才會沿用並更新。視圖若被視圖樣板控制 V/G 篩選器，會在 Warnings 提醒（不擋執行）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "篩選器名稱（專案內唯一）"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "套用的類別名稱陣列，如 [\"Walls\", \"Structural Columns\"]"
+        },
+        "rules": {
+          "type": "array",
+          "description": "規則清單（多條為 AND）。每筆 { parameter, operator, value }",
+          "items": {
+            "type": "object",
+            "properties": {
+              "parameter": {
+                "type": "string",
+                "description": "參數名稱，需在 get_filterable_parameters 的清單中"
+              },
+              "operator": {
+                "type": "string",
+                "enum": [
+                  "equals",
+                  "not_equals",
+                  "contains",
+                  "not_contains",
+                  "begins_with",
+                  "ends_with",
+                  "greater_than",
+                  "greater_or_equal",
+                  "less_than",
+                  "less_or_equal"
+                ],
+                "description": "運算子。可用範圍依參數 StorageType 而定：ElementId 型只支援 equals/not_equals；數值型支援比較類；字串型支援 contains 類"
+              },
+              "value": {
+                "type": "string",
+                "description": "比較值。ElementId 型參數可給名稱（如 \"2F Level\"）或數字 ID"
+              }
+            },
+            "required": [
+              "parameter",
+              "operator",
+              "value"
+            ]
+          }
+        },
+        "viewId": {
+          "type": "number",
+          "description": "要套用的視圖 ID（省略 = 當前視圖）"
+        },
+        "applyToView": {
+          "type": "boolean",
+          "description": "是否套用到視圖；false = 只建立篩選器不套用",
+          "default": true
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "命中的元素在視圖中是否可見。false = 隱藏（用於把干擾元素移出畫面）",
+          "default": true
+        },
+        "fillColor": {
+          "type": "object",
+          "description": "前景填滿顏色 RGB (0-255)。未指定 patternName 時搭配實心填滿。",
+          "properties": {
+            "r": {
+              "type": "number"
+            },
+            "g": {
+              "type": "number"
+            },
+            "b": {
+              "type": "number"
+            }
+          }
+        },
+        "patternName": {
+          "type": "string",
+          "description": "前景填充樣式名稱（如 'Earth'、'Sand - Dense'、'Diagonal Crosshatch'）。省略 = 實心填滿。同名有 Model 與 Drafting 兩種時優先取 Model（隨視圖比例縮放）。名稱請先用 list_fill_patterns 查，填錯會直接報錯而不是靜默退回實心。"
+        },
+        "backgroundPatternName": {
+          "type": "string",
+          "description": "背景填充樣式名稱。典型用法：前景放 hatch 線條、背景放 'Solid fill' 當底色（例如草地＝淺綠底＋土壤紋）。"
+        },
+        "backgroundColor": {
+          "type": "object",
+          "description": "背景填滿顏色 RGB (0-255)，搭配 backgroundPatternName 使用",
+          "properties": {
+            "r": {
+              "type": "number"
+            },
+            "g": {
+              "type": "number"
+            },
+            "b": {
+              "type": "number"
+            }
+          }
+        },
+        "lineColor": {
+          "type": "object",
+          "description": "線條顏色 RGB (0-255)，同時套用投影線與切割線",
+          "properties": {
+            "r": {
+              "type": "number"
+            },
+            "g": {
+              "type": "number"
+            },
+            "b": {
+              "type": "number"
+            }
+          }
+        },
+        "lineWeight": {
+          "type": "number",
+          "description": "線寬 1-16",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "transparency": {
+          "type": "number",
+          "description": "表面透明度 0-100",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "halftone": {
+          "type": "boolean",
+          "description": "是否套用半色調（把命中元素壓成背景參考）"
+        },
+        "patternMode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "surface",
+            "cut"
+          ],
+          "description": "填滿層：auto（平面類視圖用切割、其餘用表面）、surface（強制表面，適用於位於剖切面之下以投影顯示的元素，如平面圖裡的樓板/屋頂/梁）、cut（強制切割，適用於被剖切面切到的牆/柱）",
+          "default": "auto"
+        },
+        "overwriteExisting": {
+          "type": "boolean",
+          "description": "同名篩選器已存在時是否沿用並更新其類別與規則",
+          "default": false
+        }
+      },
+      "required": [
+        "name",
+        "categories",
+        "rules"
+      ]
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "reversibleMutation",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:curate_mep_sizes",
+    "name": "curate_mep_sizes",
+    "version": "upstream-e29f398",
+    "description": "增減 MEP 尺寸目錄（會修改模型設定）。規則:增無限制;減只能刪「模型中沒有任何元件在用」的尺寸,工具會自行跑用量盤點把在用的擋下並說明是誰在用。執行採四步:①列表(dryRun,預設 true)→②單一 Transaction 執行(可 Ctrl+Z)→③QC 重讀目錄逐筆比對→④偵測到誤刪自動以快照原樣加回。回傳一律附 RestorePayload(被移除尺寸的完整定義),供事後人工復原。新增管尺寸必須同時給 inner_mm 與 outer_mm(內外徑是水力計算依據,不由工具臆造);風管只需 nominal_mm。務必先用 get_mep_size_usage 確認用量。協定見 domain/mep-mechanical-settings.md。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "'pipe' 或 'duct'（必填）。"
+        },
+        "segmentName": {
+          "type": "string",
+          "description": "target='pipe' 時必填,要精確到單一管段,例如 'Copper - K'。比對到多個會直接報錯要求更精確。"
+        },
+        "shape": {
+          "type": "string",
+          "description": "target='duct' 時必填:Round / Rectangular / Oval。"
+        },
+        "add": {
+          "type": "array",
+          "description": "要新增的尺寸。pipe 需 nominal_mm + inner_mm + outer_mm;duct 只需 nominal_mm。usedInSizeLists / usedInSizing 省略時預設 true。",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nominal_mm": {
+                "type": "number",
+                "description": "公稱尺寸(mm)"
+              },
+              "inner_mm": {
+                "type": "number",
+                "description": "內徑(mm)。target='pipe' 時必填。"
+              },
+              "outer_mm": {
+                "type": "number",
+                "description": "外徑(mm)。target='pipe' 時必填。"
+              },
+              "usedInSizeLists": {
+                "type": "boolean",
+                "description": "是否出現在尺寸下拉選單,預設 true。"
+              },
+              "usedInSizing": {
+                "type": "boolean",
+                "description": "是否參與自動定尺寸,預設 true。"
+              }
+            },
+            "required": [
+              "nominal_mm"
+            ]
+          }
+        },
+        "remove": {
+          "type": "array",
+          "description": "要移除的公稱尺寸(mm)清單。模型中仍在使用的會被擋下並回報使用者。",
+          "items": {
+            "type": "number"
+          }
+        },
+        "dryRun": {
+          "type": "boolean",
+          "description": "預設 true,只回傳計畫不改任何東西。確認清單無誤後才帶 false 執行。"
+        },
+        "ignoreUnattributedFittings": {
+          "type": "boolean",
+          "description": "管配件沒有 PipeSegment 屬性,只能比對直徑,預設會保守擋下相符的尺寸。設 true 可略過這層保護（僅在你確認過那些配件不屬於此 segment 時使用）。預設 false。"
+        }
+      },
+      "required": [
+        "target"
+      ]
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "destructive",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:export_view_image",
+    "name": "export_view_image",
+    "version": "upstream-e29f398",
+    "description": "把 Revit 視圖輸出成 PNG 影像回傳給 AI 檢視（不需要使用者截圖）。可指定視圖名稱/ID，或用 focusElementIds 在「AI檢討_結果3D」視圖以剖面框框住指定元素後輸出，適合修改後目視確認或查看檢討結果。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "viewName": {
+          "type": "string",
+          "description": "視圖名稱（省略 = 作用視圖）"
+        },
+        "viewId": {
+          "type": "number",
+          "description": "視圖 Element ID"
+        },
+        "focusElementIds": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "聚焦這些主模型元素（自動建立剖面框）"
+        },
+        "marginMm": {
+          "type": "number",
+          "description": "聚焦時剖面框外擴距離 mm（預設 1500）"
+        },
+        "pixelSize": {
+          "type": "number",
+          "description": "影像寬度像素（預設 1600，400-4000）"
+        }
+      }
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "reversibleMutation",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:get_all_tags",
+    "name": "get_all_tags",
+    "version": "upstream-e29f398",
+    "description": "一次讀取全專案所有標籤（Tag）資料。涵蓋 IndependentTag（門/窗/梁/柱/牆/材料/多類別標籤）與空間標籤（房間 RoomTag、面積 AreaTag、空間 SpaceTag）。每筆重點回傳：標籤頭座標 TagHeadPosition{x,y,z}（mm）、標註對象 TaggedElements（哪根梁/柱/房間，含 ElementId、類別、族群、類型、Mark；被標註者若在連結模型會標示來源與引線末端座標）、TagText 顯示文字、HasLeader、Orientation、所在視圖 ViewId/ViewName。可用 viewName 只掃單一視圖、category 篩選標籤類別（子字串比對，如「門」「柱」「房間」）、includeSpatialTags 關閉空間標籤、maxCount 限制數量。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "viewName": {
+          "type": "string",
+          "description": "只回傳指定視圖名稱內的標籤（選填；預設掃全專案所有視圖）"
+        },
+        "category": {
+          "type": "string",
+          "description": "依標籤所屬類別名稱做子字串篩選（選填，如「門標籤」「結構柱標籤」「房間標籤」）"
+        },
+        "includeSpatialTags": {
+          "type": "boolean",
+          "description": "是否包含房間/面積/空間標籤（預設 true）"
+        },
+        "maxCount": {
+          "type": "number",
+          "description": "最大回傳標籤數量（預設 5000）"
+        }
+      }
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:get_filterable_parameters",
+    "name": "get_filterable_parameters",
+    "version": "upstream-e29f398",
+    "description": "列出指定類別可以拿來當「視圖篩選器規則」的參數清單（唯讀）。回傳的就是 Revit 篩選器對話框下拉選單的實際內容，用 ParameterFilterUtilities.GetFilterableParametersInCommon 取得，所以不必憑印象猜某個參數能不能拿來篩（例如樓層型的 Base Constraint / Reference Level 是否可用）。每筆附 StorageType 與該型別支援的運算子，可直接餵給 create_view_filter。多個類別時回傳的是「共同可用」的交集。專案中若該類別沒有任何實例，StorageType 會是 None（規則仍可建，但建議先放一個元素再查）。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "類別名稱陣列，如 [\"Walls\", \"Structural Columns\"]。名稱可用 list_categories 查詢"
+        },
+        "contains": {
+          "type": "string",
+          "description": "只回傳名稱包含此字串的參數（不分大小寫），用於縮小清單"
+        }
+      },
+      "required": [
+        "categories"
+      ]
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:get_mep_segments_and_sizes",
+    "name": "get_mep_segments_and_sizes",
+    "version": "upstream-e29f398",
+    "description": "一次盤點整個專案的 MEP Segment 與 Size 目錄（唯讀）。對應 Manage → MEP Settings 裡 Segments and Sizes 對話框的內容：每個管段（PipeSegment＝材質 × Schedule，如 Copper - K、PVC - Sch 40）各一份尺寸表，含 nominal / inner / outer 直徑與 Used in Size Lists、Used in Sizing 兩個勾選狀態；可一併回傳風管（Round / Rectangular / Oval）尺寸表（風管只有 nominal，Revit 的 duct inner/outer 是佔位值故不輸出）。這些資訊 Schedule 與 System Browser 都撈不到。所有尺寸以 mm 回傳，供台灣 CNS 尺寸對帳使用。全量 dump 可達數百筆，先用 summaryOnly=true 看全貌，再用 segmentName 鑽單一管段。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "summaryOnly": {
+          "type": "boolean",
+          "description": "只回傳每個管段/風管形狀的統計（尺寸筆數、勾選筆數），不逐筆列出尺寸，預設 false。全案盤點建議先用這個。"
+        },
+        "segmentName": {
+          "type": "string",
+          "description": "只回傳名稱含此字串的管段（不分大小寫），例如 'Copper'、'PVC'、'Copper - K'。給了這個參數時 includeDuct 預設變 false。"
+        },
+        "includeDuct": {
+          "type": "boolean",
+          "description": "是否一併回傳風管尺寸表（Round / Rectangular / Oval）。預設 true；但有給 segmentName 時預設 false。"
+        },
+        "usedOnly": {
+          "type": "boolean",
+          "description": "只列出有勾選 Used in Size Lists 或 Used in Sizing 的尺寸，預設 false（全列）。"
+        }
+      }
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:get_mep_settings",
+    "name": "get_mep_settings",
+    "version": "upstream-e29f398",
+    "description": "讀取 Manage → MEP Settings 裡「尺寸目錄以外」的所有設定頁（唯讀）：Duct/Pipe 的 Angles（fitting 角度用法與各角度勾選狀態）、Pipe 的 Slopes（坡度清單）與 Fluids（流體類型，可選溫度/黏度/密度表）、兩邊的 Calculation（空氣密度與黏度、network-based 計算、接頭容差）、尺寸命名與註記字串、標高文字（Centerline / Set Up / Flat on Top …）、以及 Hidden Line。角度以度回傳、長度以 mm 回傳，物理量另附以專案顯示單位格式化的字串。管段與尺寸目錄不在這裡，請用 get_mep_segments_and_sizes。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "includeFluids": {
+          "type": "boolean",
+          "description": "是否回傳流體類型清單（含是否被使用、溫度筆數），預設 true。"
+        },
+        "includeFluidTemperatures": {
+          "type": "boolean",
+          "description": "是否逐筆列出每個流體的溫度/黏度/密度表，預設 false（表可能很長，預設只給筆數）。"
+        }
+      }
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:get_mep_size_usage",
+    "name": "get_mep_size_usage",
+    "version": "upstream-e29f398",
+    "description": "盤點模型裡「真的有元件在用」哪些 MEP 尺寸（唯讀）。這與 get_mep_segments_and_sizes 讀的「目錄裡列了哪些尺寸」是兩件事——目錄不知道自己有沒有被用，只看目錄就刪除等於盲刪。掃描來源包含直管/直風管的寬高與直徑，以及配件與附件的 Connector 尺寸（漏掃配件會把「只有變徑頭在用」的尺寸誤判成可刪）。管的用量以 Pipe.PipeSegment 精確歸戶到各 segment。回傳每個目錄尺寸的 usageCount 與 removable 旗標，另列 orphans（模型有用但目錄沒有的尺寸，屬「該增」的候選）。刪除任何尺寸前一定要先跑這支。方法見 domain/mep-mechanical-settings.md。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "string",
+          "description": "'both'（預設）、'duct' 或 'pipe'。"
+        },
+        "shape": {
+          "type": "string",
+          "description": "只看某個風管形狀：Round / Rectangular / Oval（選填）。"
+        },
+        "segmentName": {
+          "type": "string",
+          "description": "只看名稱含此字串的管段，例如 'Copper'（選填）。"
+        },
+        "includeUnused": {
+          "type": "boolean",
+          "description": "是否一併列出用量為 0 的目錄尺寸（可刪候選），預設 true。"
+        },
+        "includeElementIds": {
+          "type": "boolean",
+          "description": "是否附上使用該尺寸的元件 ID 樣本，方便追查是誰擋住刪除，預設 false。"
+        },
+        "maxElementIdsPerSize": {
+          "type": "number",
+          "description": "每個尺寸最多附幾個元件 ID 樣本，預設 5。"
+        }
+      }
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:get_model_snapshot",
+    "name": "get_model_snapshot",
+    "version": "upstream-e29f398",
+    "description": "一次取得 Revit 目前狀態，不需要截圖：文件、作用視圖（含平面視圖範圍）、目前選取、樓層與標高、軸網、連結模型、主要類別數量、警告總數、變更序號 changeSeq。開始任何建模或檢討前先呼叫，用來確認 AI 對模型的認知是最新的。長度值單位 mm。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:get_model_warnings",
+    "name": "get_model_warnings",
+    "version": "upstream-e29f398",
+    "description": "讀取 Revit 警告（依訊息分組，含數量與範例元素 ID）。修改模型後用 elementIds 只看受影響元素的警告，可提早發現重疊牆、重複實例、房間未封閉等建置錯誤。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "elementIds": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "只回傳涉及這些元素的警告"
+        },
+        "contains": {
+          "type": "string",
+          "description": "訊息文字篩選（部分比對）"
+        },
+        "maxGroups": {
+          "type": "number",
+          "description": "最多回傳幾組訊息（預設 50）"
+        }
+      }
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:get_recent_changes",
+    "name": "get_recent_changes",
+    "version": "upstream-e29f398",
+    "description": "取得模型變更紀錄（使用者手動或 AI 的每筆交易：新增/修改/刪除數量、類別、範例 ID）。把 get_model_snapshot 回傳的 changeSeq 當 sinceSeq 傳入，就能知道之後使用者在 Revit 改了什麼，避免拿過期狀態做決策。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sinceSeq": {
+          "type": "number",
+          "description": "只回傳序號大於此值的紀錄（預設 0 = 全部）"
+        },
+        "limit": {
+          "type": "number",
+          "description": "最多筆數（預設 50，上限 200）"
+        },
+        "currentDocumentOnly": {
+          "type": "boolean",
+          "description": "只看目前文件（預設 true）"
+        }
+      }
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:get_view_graphics_diagnostics",
+    "name": "get_view_graphics_diagnostics",
+    "version": "upstream-e29f398",
+    "description": "唯讀診斷『這張圖現在為什麼長這樣』：依 Revit 覆寫優先序一次回報視覺型式 (DisplayStyle)、套用中的視圖樣板與它鎖住的參數、視圖篩選器（含是否抓到目標元素、是否把它隱藏）、指定元素的個別圖形覆寫、其品類覆寫與可見性，以及該元素材料的 Surface/Cut 填充樣式與顏色。Verdict 會列出『所有』命中的成因並依優先序排序（不是只回第一個），涵蓋填滿顏色、線色、線寬、半色調、透明度與隱藏，每筆附影響範圍與修正方式。用於接手他人模型時追查表現法被誰改掉，省去逐層手動比對。不開 Transaction、不修改模型。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "viewId": {
+          "type": "number",
+          "description": "要診斷的視圖 Element ID（省略 = 目前作用中的視圖）"
+        },
+        "elementId": {
+          "type": "number",
+          "description": "要追查的元素 Element ID（選填）。省略時只回報視圖層級資訊，不含元素覆寫與材料。"
+        }
+      }
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:list_fill_patterns",
+    "name": "list_fill_patterns",
+    "version": "upstream-e29f398",
+    "description": "列出專案中所有填充樣式（FillPatternElement）的名稱、ID 與 Model/Drafting 類型。在指定任何 hatch 之前應先呼叫這個工具確認名稱，不要憑印象猜——create_view_filter 的 patternName、以及材質表面樣式都吃這裡的名稱。Model 樣式隨視圖比例縮放（實際尺寸，地形與材質紋理用這種）；Drafting 樣式在圖紙上固定大小。唯讀。觸發條件：使用者提到填充樣式、hatch、剖面線、網格線、fill pattern、有哪些樣式可以選、或要設 hatch 但不知道名稱。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "contains": {
+          "type": "string",
+          "description": "只回傳名稱包含此字串的樣式（不分大小寫），用於縮小清單，例如 earth、sand、cross"
+        },
+        "target": {
+          "type": "string",
+          "enum": [
+            "any",
+            "model",
+            "drafting"
+          ],
+          "description": "只列出指定類型：model（隨比例縮放）、drafting（圖紙固定大小）、any（全部，預設）",
+          "default": "any"
+        }
+      },
+      "required": []
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:remove_view_filter",
+    "name": "remove_view_filter",
+    "version": "upstream-e29f398",
+    "description": "把篩選器從指定視圖移除；deleteFilter=true 時一併從專案刪除該篩選器本身。用於還原 create_view_filter 的變更。以 name 或 filterId 指定其中之一。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "篩選器名稱（與 filterId 擇一）"
+        },
+        "filterId": {
+          "type": "number",
+          "description": "篩選器 Element ID（與 name 擇一）"
+        },
+        "viewId": {
+          "type": "number",
+          "description": "視圖 ID（省略 = 當前視圖）"
+        },
+        "deleteFilter": {
+          "type": "boolean",
+          "description": "true = 連同專案中的篩選器元素一起刪除；false = 只從這張視圖移除",
+          "default": false
+        }
+      }
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "destructive",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
+  },
+  {
+    "toolId": "builtin:scan_opening_candidates",
+    "name": "scan_opening_candidates",
+    "version": "upstream-e29f398",
+    "description": "唯讀掃描 MEP 管線穿越結構的開孔候選。沿用 detect_clashes 的 Curve-to-Solid 幾何核心，依明確的每側 clearanceMm 計算建議孔徑，並以 candidate / review_required 與 warningCodes 保守分流；不建立套管、開孔族群、標記或視圖圖形。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "mepSource": {
+          "type": "object",
+          "description": "MEP 來源；語意同 detect_clashes.mepSource",
+          "properties": {
+            "linkInstanceId": {
+              "type": "number",
+              "description": "連結模型 ID；為 0 或省略時讀取主模型"
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Pipes",
+                  "Ducts",
+                  "CableTrays",
+                  "Conduits"
+                ]
+              }
+            },
+            "filters": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "operator": {
+                    "type": "string",
+                    "enum": [
+                      "equals",
+                      "contains",
+                      "not_equals",
+                      "less_than",
+                      "greater_than"
+                    ]
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "field",
+                  "operator",
+                  "value"
+                ]
+              }
+            }
+          }
+        },
+        "structureSource": {
+          "type": "object",
+          "description": "結構來源；語意同 detect_clashes.csaSource",
+          "properties": {
+            "linkInstanceId": {
+              "type": "number",
+              "description": "連結模型 ID；為 0 或省略時讀取主模型"
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "Walls",
+                  "Floors",
+                  "StructuralFraming",
+                  "StructuralColumns"
+                ]
+              }
+            }
+          }
+        },
+        "clearanceMm": {
+          "type": "number",
+          "minimum": 0,
+          "description": "開孔每一側的明確預留量（mm），無預設值"
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "主模型樓層名稱篩選（選填）"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "Pipes",
+              "Ducts",
+              "CableTrays",
+              "Conduits",
+              "Walls",
+              "Floors",
+              "StructuralFraming",
+              "StructuralColumns"
+            ]
+          },
+          "description": "跨來源的品類子集篩選；會依 MEP／結構品類分流套用（選填）"
+        },
+        "maxCount": {
+          "type": "number",
+          "minimum": 1,
+          "default": 1000,
+          "description": "最大回傳候選數"
+        }
+      },
+      "required": [
+        "mepSource",
+        "structureSource",
+        "clearanceMm"
+      ]
+    },
+    "source": "shuotao/REVIT_MCP_study@e29f3986cc07a8e255b6b1e4f99759be4f7e5acb",
+    "status": "experimental",
+    "risk": "readOnly",
+    "binding": "portable",
+    "tags": [
+      "revit",
+      "builtin"
+    ]
   }
 ]
